@@ -6,7 +6,8 @@
 |---|---|
 | Platforms | Android first, then Desktop (Windows/macOS/Linux), then Web. iOS folder kept but out of scope. |
 | Engine | Pure-Dart editing core shared by every platform, behind a `VideoEngine` interface. Android engine on **Jetpack Media3 1.11** (`CompositionPlayer` preview, `Transformer` export, GPU `GlEffect`s, hardware codecs). Desktop on FFmpeg over FFI with a Flutter (GPU shader) compositor; Web on WebCodecs with the same compositor. |
-| UX | Adaptive: CapCut-style touch layout on phones, Premiere/Resolve-style panel layout on tablets/desktop/web, same project format. |
+| UX | Adaptive: a touch layout on phones; Premiere Pro-style workspaces (Edit, Colour, Audio, Effects, Captions) with resizable panels and Source/Program monitors on tablets, desktops and the web; same project format. |
+| Look | Brand from the logo: coral `#F5746F` as the one accent on neutral greys; dark and light themes (follows the system, switchable); Inter (bundled, OFL) with tabular digits for timecodes. |
 | v1 scope | Core timeline, text/stickers/audio, color/compositing, AI tools — delivered in the phases below. |
 | AI | On-device first (MediaPipe / ML Kit / whisper.cpp / ONNX Runtime). No cloud dependency. |
 | Own packages | `just_*` packages from pub.dev wherever they fit (see below). |
@@ -235,3 +236,17 @@ against the source), MP4 export (720p30 with AAC, faster than real time,
 frames and sound checked), GIF export, project bundle export, and storage
 surviving reloads. Not verified: voice-over and captions (no microphone or
 local speech model in the test browser), Safari and Firefox.
+
+## Interface (redesign)
+
+| Part | How |
+|---|---|
+| Brand | `tool/generate_icons.py` builds every platform's icon from `assets/branding/logo.png`: Android legacy, adaptive (foreground inside the safe zone) and monochrome (themed) icons, splash on Android 12+ and earlier, web favicon/icons/maskable icons and manifest, the Windows `.ico`, the macOS icon set, and the icon the Linux runner loads. |
+| Theme | `AppPalette` (dark and light) → `buildTheme`; `Palette` reads the active palette for widgets and painters, and `PaletteScope` rebuilds and repaints everything when the theme flips. Coral marks only what is active: playhead, selection, the current tab, the main action, keyframes. |
+| Workspaces | `WideEditor` (900 px and wider): a header (projects, logo, name, workspace switcher, undo/redo, More, Export) over `SplitView`s of `EditorPanel`s: Project/Sounds/Stickers (left), Source and Program monitors (centre, side by side when there is room), Effect controls with collapsible sections (right), and the timeline with its tool row and coral timecode. Each workspace has its own panels and remembers its splits (`AppSettings.panelSplits`). Alt+1…5 switch workspaces. |
+| Source monitor | `SourceMonitor` plays one media item on its own preview session. Double-click in the Project panel opens it; I/O mark in and out; `,` inserts and `.` overwrites the range at the playhead (`EditSourceRange`: on the magnetic main track an insert splits and pushes clips along, an overwrite replaces the covered span; audio goes to a sound track). |
+| Dialogs | `showAdaptivePanel`: landscape screens and wide windows get a centred `PanelDialog`; portrait phones keep bottom sheets. Panels inside the side inspector close nothing but their own sheet (`closeHostSheet`). |
+| Library | A home screen: sidebar on wide screens (New project, Import, theme), one-click canvas presets, templates and project cards with hover states. |
+| Phones | The touch layout keeps the centred-playhead timeline and bottom tool bar, restyled, with the same transport and timecode as the monitors. |
+
+Verified in the browser (web build): both themes, the workspace layout at 1024×768, the Project panel, the Source monitor (open, mark in/out, insert by button and by key), the inspector sections, the library on desktop and phone sizes, and dialogs vs sheets at 812×375 and 375×812. Windows and Android builds compile; not yet looked at on a device.

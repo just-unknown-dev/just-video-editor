@@ -47,7 +47,7 @@ class _ShortcutsDialogState extends State<ShortcutsDialog> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 12),
                 child: Text(
                   'Click a key, then press the new one. Escape cancels. Keys are matched by position, '

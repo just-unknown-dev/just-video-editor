@@ -34,7 +34,7 @@ class CurveTile extends StatelessWidget {
             children: [
               Expanded(
                 child: ramp == null
-                    ? const Icon(Icons.block, color: Palette.textMuted)
+                    ? Icon(Icons.block, color: Palette.textMuted)
                     : CustomPaint(size: Size.infinite, painter: _RampPainter(ramp!)),
               ),
               const SizedBox(height: 4),
@@ -70,7 +70,7 @@ class _RampPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = Palette.snap
+        ..color = Palette.accent
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
@@ -95,7 +95,7 @@ class CropPanel extends StatelessWidget {
       controller: controller,
       builder: (context, clip, asset) {
         if (asset != null && !asset.kind.isVisual) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Crop',
             child: Text('Audio clips have no picture.', style: TextStyle(color: Palette.textMuted)),
           );

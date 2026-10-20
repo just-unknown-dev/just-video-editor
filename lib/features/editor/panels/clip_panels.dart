@@ -26,7 +26,7 @@ class SelectedClipBuilder extends StatelessWidget {
         final clip = controller.selectedClip;
         if (clip == null) {
           return empty ??
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(24),
                 child: Text('Select a clip', style: TextStyle(color: Palette.textMuted)),
               );
@@ -37,40 +37,88 @@ class SelectedClipBuilder extends StatelessWidget {
   }
 }
 
-class PanelSection extends StatelessWidget {
+/// Marks panels shown in a side inspector, where their sections collapse
+/// (twirl-downs, as in Premiere's Effect Controls).
+class InspectorScope extends InheritedWidget {
+  const InspectorScope({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<InspectorScope>() != null;
+
+  @override
+  bool updateShouldNotify(InspectorScope oldWidget) => false;
+}
+
+class PanelSection extends StatefulWidget {
   const PanelSection({super.key, required this.title, required this.child, this.trailing});
 
   final String title;
   final Widget child;
   final Widget? trailing;
 
+  /// Collapsed sections by title, kept while the app runs.
+  static final Set<String> _collapsed = {};
+
+  @override
+  State<PanelSection> createState() => _PanelSectionState();
+}
+
+class _PanelSectionState extends State<PanelSection> {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 0.8,
-                    color: Palette.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+    final text = Theme.of(context).textTheme;
+    if (!InspectorScope.of(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(widget.title, style: text.titleSmall?.copyWith(color: Palette.textMuted)),
                 ),
-              ),
-              ?trailing,
-            ],
+                ?widget.trailing,
+              ],
+            ),
+            const SizedBox(height: 6),
+            widget.child,
+          ],
+        ),
+      );
+    }
+    final open = !PanelSection._collapsed.contains(widget.title);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: () => setState(() {
+            if (!PanelSection._collapsed.remove(widget.title)) PanelSection._collapsed.add(widget.title);
+          }),
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.only(left: 6, right: 6),
+            decoration: BoxDecoration(
+              color: Palette.surfaceHigh,
+              border: Border(bottom: BorderSide(color: Palette.outline)),
+            ),
+            child: Row(
+              children: [
+                AnimatedRotation(
+                  turns: open ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 150),
+                  child: Icon(Icons.chevron_right, size: 16, color: Palette.textMuted),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(widget.title, style: text.titleSmall, overflow: TextOverflow.ellipsis),
+                ),
+                ?widget.trailing,
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
-          child,
-        ],
-      ),
+        ),
+        if (open) Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), child: widget.child),
+      ],
     );
   }
 }
@@ -109,7 +157,14 @@ class ValueSlider extends StatelessWidget {
     final shown = value.clamp(min, max).toDouble();
     return Row(
       children: [
-        SizedBox(width: 84, child: Text(label, style: const TextStyle(fontSize: 13))),
+        SizedBox(
+          width: 84,
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12.5, color: Palette.textMuted),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         Expanded(
           child: Slider(
             value: shown,
@@ -143,7 +198,7 @@ class ValueSlider extends StatelessWidget {
             onPressed: onKeyframe,
             icon: Icon(
               keyframed ? Icons.diamond : Icons.diamond_outlined,
-              color: keyframed ? Palette.snap : Palette.textMuted,
+              color: keyframed ? Palette.accentText : Palette.textMuted,
             ),
           ),
       ],
@@ -172,7 +227,7 @@ class SpeedPanel extends StatelessWidget {
       controller: controller,
       builder: (context, clip, asset) {
         if (asset?.isStill ?? clip.kind == ClipKind.solid) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Speed',
             child: Text(
               'Stills and colours have no speed; trim them instead.',
@@ -238,7 +293,7 @@ class SpeedPanel extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Duration ${formatClock(clip.durationUs, tenths: true)} · pitch is kept',
-                style: const TextStyle(fontSize: 12, color: Palette.textMuted),
+                style: TextStyle(fontSize: 12, color: Palette.textMuted),
               ),
             ],
           ),
@@ -263,7 +318,7 @@ class VolumePanel extends StatelessWidget {
       controller: controller,
       builder: (context, clip, asset) {
         if (asset == null || !asset.hasAudio) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Audio',
             child: Text('This clip has no sound.', style: TextStyle(color: Palette.textMuted)),
           );
@@ -402,7 +457,7 @@ class TransformPanel extends StatelessWidget {
       controller: controller,
       builder: (context, clip, asset) {
         if (asset != null && !asset.kind.isVisual) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Transform',
             child: Text('Audio clips have no picture.', style: TextStyle(color: Palette.textMuted)),
           );
@@ -553,7 +608,7 @@ class EffectsPanel extends StatelessWidget {
       controller: controller,
       builder: (context, clip, asset) {
         if (asset != null && !asset.kind.isVisual) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Effects',
             child: Text('Effects apply to visual clips.', style: TextStyle(color: Palette.textMuted)),
           );

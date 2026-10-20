@@ -46,7 +46,7 @@ class _ThumbnailImageState extends State<ThumbnailImage> {
     final image = _image;
     if (image == null) {
       return widget.placeholder ??
-          const ColoredBox(
+          ColoredBox(
             color: Palette.surfaceHigh,
             child: Center(child: Icon(Icons.movie_outlined, color: Palette.textMuted)),
           );

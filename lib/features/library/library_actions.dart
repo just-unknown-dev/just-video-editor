@@ -198,7 +198,7 @@ class LibraryActions {
                 const SizedBox(height: 8),
                 Text(
                   value == null ? 'Preparing…' : '${(value * 100).round()}%',
-                  style: const TextStyle(color: Palette.textMuted),
+                  style: TextStyle(color: Palette.textMuted),
                 ),
               ],
             ),

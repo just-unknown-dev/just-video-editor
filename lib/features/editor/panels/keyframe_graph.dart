@@ -130,7 +130,7 @@ class _KeyframeGraphPanelState extends State<KeyframeGraphPanel> {
                       value.keyframeNear(local, toleranceUs: _tolerance) != null
                           ? Icons.diamond
                           : Icons.diamond_outlined,
-                      color: Palette.snap,
+                      color: Palette.accent,
                     ),
                   ),
                   IconButton(
@@ -204,7 +204,7 @@ class _KeyframeGraphPanelState extends State<KeyframeGraphPanel> {
                   value.isAnimated
                       ? 'Tap a keyframe to change its easing · drag to move it · double-tap to add'
                       : 'Double-tap the graph or press ◇ to add the first keyframe',
-                  style: const TextStyle(color: Palette.textMuted, fontSize: 12),
+                  style: TextStyle(color: Palette.textMuted, fontSize: 12),
                 ),
             ],
           ),
@@ -252,7 +252,7 @@ class _KeyframeBar extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: isLast
-              ? const Text('Last keyframe: holds its value', style: TextStyle(color: Palette.textMuted, fontSize: 12))
+              ? Text('Last keyframe: holds its value', style: TextStyle(color: Palette.textMuted, fontSize: 12))
               : SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -467,7 +467,7 @@ class _GraphPainter extends CustomPainter {
     canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)), bg);
 
     final grid = Paint()
-      ..color = Colors.white10
+      ..color = Palette.outline
       ..strokeWidth = 1;
     final (lo, hi) = range;
     for (var i = 0; i <= 4; i++) {
@@ -508,7 +508,7 @@ class _GraphPainter extends CustomPainter {
       Offset(head, plot.top - 6),
       Offset(head, plot.bottom),
       Paint()
-        ..color = Colors.white70
+        ..color = Palette.text
         ..strokeWidth = 1.5,
     );
 
@@ -522,7 +522,7 @@ class _GraphPainter extends CustomPainter {
         ..lineTo(c.dx, c.dy + s)
         ..lineTo(c.dx - s, c.dy)
         ..close();
-      canvas.drawPath(diamond, Paint()..color = i == selected ? Colors.white : Palette.snap);
+      canvas.drawPath(diamond, Paint()..color = i == selected ? Palette.text : Palette.accent);
       canvas.drawPath(
         diamond,
         Paint()

@@ -50,11 +50,11 @@ class RulerPainter extends CustomPainter {
   final FrameRate frameRate;
   final List<Marker> markers;
 
-  static final _tick = Paint()
-    ..color = const Color(0xFF4A505C)
+  Paint get _tick => Paint()
+    ..color = Palette.outlineStrong
     ..strokeWidth = 1;
-  static final _majorTick = Paint()
-    ..color = const Color(0xFF7A8090)
+  Paint get _majorTick => Paint()
+    ..color = Palette.textFaint
     ..strokeWidth = 1;
 
   @override
@@ -66,11 +66,7 @@ class RulerPainter extends CustomPainter {
     final startSec = math.max(0.0, (scroll - leadPad) / pps);
     final endSec = (scroll - leadPad + size.width) / pps;
     var t = (startSec / minor).floor() * minor;
-    final style = const TextStyle(
-      fontSize: 10,
-      color: Palette.textMuted,
-      fontFeatures: [ui.FontFeature.tabularFigures()],
-    );
+    final style = TextStyle(fontSize: 10, color: Palette.textMuted, fontFeatures: [ui.FontFeature.tabularFigures()]);
     while (t <= endSec + minor) {
       final x = leadPad + t * pps - scroll;
       final isMajor = ((t / major) - (t / major).round()).abs() < 1e-6;
@@ -125,7 +121,7 @@ class ThumbStripPainter extends CustomPainter {
   final (double, double) Function() visibleRange;
 
   static const _nice = [250000, 500000, 1000000, 2000000, 5000000, 10000000, 30000000, 60000000];
-  static final _placeholder = Paint()..color = const Color(0xFF26324A);
+  Paint get _placeholder => Paint()..color = Palette.videoClip;
   static final _divider = Paint()..color = const Color(0x55000000);
 
   @override
@@ -197,7 +193,7 @@ class KeyframeMarksPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fill = Paint()..color = Palette.snap;
+    final fill = Paint()..color = Palette.accent;
     final stroke = Paint()
       ..color = Colors.black
       ..style = PaintingStyle.stroke

@@ -16,6 +16,7 @@ import '../../media/proxy_library.dart';
 import '../../media/sound_library.dart';
 import '../../media/thumbnail_cache.dart';
 import '../../media/waveform_cache.dart';
+import 'source_monitor.dart';
 
 typedef HistoryInfo = ({bool canUndo, bool canRedo, String? undoLabel, String? redoLabel});
 
@@ -48,6 +49,10 @@ class EditorController {
   final AppSettings settings;
   final ProxyLibrary proxies;
   final EditHistory _history = EditHistory();
+
+  /// The Source monitor: one media item with in and out marks, edited into
+  /// the timeline at the playhead.
+  late final SourceMonitor source = SourceMonitor(engine, proxies: () => proxies.active);
 
   final Signal<Project> project;
   final Signal<Set<String>> selection = Signal(const <String>{});
@@ -379,6 +384,42 @@ class EditorController {
     } finally {
       busy.value = false;
     }
+  }
+
+  /// Shows [asset] in the Source monitor.
+  Future<void> openInSource(MediaAsset asset) async {
+    try {
+      await source.open(asset);
+    } on VideoEngineException catch (e) {
+      _notices.add('Source: ${e.message}');
+    }
+  }
+
+  /// Puts the Source monitor's marked range at the playhead: an insert
+  /// pushes later clips along, an overwrite replaces what is there.
+  void editFromSource(SourceEditMode mode) {
+    final asset = source.asset.value;
+    if (asset == null) {
+      _notices.add('Open a clip in the Source monitor first');
+      return;
+    }
+    final (start, end) = source.range;
+    editAsset(asset, mode, sourceStartUs: start, sourceEndUs: end);
+  }
+
+  /// Puts `[sourceStartUs, sourceEndUs)` of [asset] (all of it by default)
+  /// at the playhead, which then moves to the end of the new clip.
+  void editAsset(MediaAsset asset, SourceEditMode mode, {int sourceStartUs = 0, int? sourceEndUs}) {
+    final edit = EditSourceRange(
+      asset: asset,
+      sourceStartUs: sourceStartUs,
+      sourceEndUs: sourceEndUs ?? asset.durationUs,
+      atUs: playheadUs.value,
+      mode: mode,
+    );
+    if (!execute(edit, select: {edit.clipId})) return;
+    final placed = current.clipById(edit.clipId);
+    if (placed != null) seek(placed.endUs);
   }
 
   /// Adds already-imported assets (from the media bin).
@@ -805,6 +846,7 @@ class EditorController {
     session?.state.removeListener(_onPreviewState);
     preview.value = null;
     await session?.dispose();
+    await source.dispose();
     await _notices.close();
   }
 }

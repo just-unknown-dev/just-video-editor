@@ -9,6 +9,7 @@ import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 
 import '../../../app/theme.dart';
+import '../../../widgets/adaptive_panel.dart';
 import '../editor_controller.dart';
 import '../panels/edit_panels.dart';
 import 'timeline_painters.dart';
@@ -472,7 +473,7 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
         onScaleEnd: _onScaleEnd,
         onTapUp: _onTapUp,
         child: ColoredBox(
-          color: Palette.background,
+          color: Palette.timeline,
           child: Stack(
             clipBehavior: widgets.Clip.hardEdge,
             children: [
@@ -569,8 +570,8 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
     height: r.height,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: r.track.kind == TrackKind.audio ? const Color(0xFF121518) : const Color(0xFF13151A),
-        border: r.track.magnetic ? const Border(left: BorderSide(color: Palette.accent, width: 2)) : null,
+        color: r.track.kind == TrackKind.audio ? Palette.laneAlt : Palette.lane,
+        border: r.track.magnetic ? Border(left: BorderSide(color: Palette.accent, width: 2)) : null,
       ),
     ),
   );
@@ -646,7 +647,9 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, 4))],
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4)),
+            ],
           ),
           child: _ClipBody(
             clip: g.clip,
@@ -683,26 +686,23 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
             width: size,
             height: size,
             child: Material(
-              color: t == null ? Colors.white : Palette.accent,
+              color: t == null ? Palette.surfaceHigher : Palette.accent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
-                side: const BorderSide(color: Colors.black26),
+                side: BorderSide(color: t == null ? Palette.outlineStrong : Palette.accent),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(6),
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
+                onTap: () => showAdaptivePanel<void>(
+                  context,
+                  title: 'Transition',
                   barrierColor: Colors.black26,
-                  builder: (_) => SafeArea(
-                    child: SingleChildScrollView(
-                      child: TransitionPanel(controller: c, clipId: clip.id),
-                    ),
-                  ),
+                  builder: (_) => TransitionPanel(controller: c, clipId: clip.id),
                 ),
                 child: Icon(
                   t == null ? Icons.compare_arrows : transitionIcon(t.type),
                   size: 15,
-                  color: t == null ? Colors.black87 : Colors.white,
+                  color: t == null ? Palette.text : Palette.onAccent,
                 ),
               ),
             ),
@@ -723,12 +723,12 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
         width: 40,
         height: 40,
         child: Material(
-          color: Colors.white,
+          color: Palette.accent,
           borderRadius: BorderRadius.circular(8),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => c.importMedia(MediaPickRequest.visual),
-            child: const Icon(Icons.add, color: Colors.black),
+            child: Icon(Icons.add, color: Palette.onAccent),
           ),
         ),
       ),
@@ -742,11 +742,7 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
       top: row?.top ?? newTrackZone,
       height: videoRowH,
       child: FilledButton.icon(
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+        style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
         onPressed: () => c.importMedia(MediaPickRequest.visual),
         icon: const Icon(Icons.add),
         label: const Text('Add media'),
@@ -771,7 +767,7 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
               child: _TrackHeader(
                 track: r.track,
                 label: r.track.kind == TrackKind.video
-                    ? (r.track.magnetic ? 'Main' : 'V${videoNumber--}')
+                    ? (r.track.magnetic ? 'V1' : 'V${videoNumber--}')
                     : 'A${++audioNumber}',
                 controller: c,
               ),
@@ -831,42 +827,56 @@ class _TrackHeader extends StatelessWidget {
     final isVideo = track.kind == TrackKind.video;
     Widget toggle(IconData on, IconData off, bool active, String tip, VoidCallback onTap) => IconButton(
       tooltip: tip,
-      visualDensity: VisualDensity.compact,
-      iconSize: 16,
+      iconSize: 15,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+      constraints: const BoxConstraints.tightFor(width: 24, height: 24),
       onPressed: onTap,
-      icon: Icon(active ? on : off, color: active ? Palette.snap : Palette.textMuted),
+      isSelected: active,
+      icon: Icon(active ? on : off, color: active ? Palette.accentText : Palette.textMuted),
     );
     return Container(
-      margin: const EdgeInsets.only(right: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(6)),
+      margin: const EdgeInsets.only(right: 4, bottom: 1),
+      padding: const EdgeInsets.only(left: 0, right: 4),
+      decoration: BoxDecoration(
+        color: Palette.surfaceHigh,
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(6)),
+        border: Border(left: BorderSide(color: isVideo ? Palette.videoClip : Palette.audioClip, width: 3)),
+      ),
       child: Row(
         children: [
+          const SizedBox(width: 8),
           Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: track.magnetic ? Palette.accentText : Palette.text,
+                fontFeatures: tabularFigures,
+              ),
+            ),
           ),
           if (isVideo)
             toggle(
-              Icons.visibility_off,
+              Icons.visibility_off_outlined,
               Icons.visibility_outlined,
               track.hidden,
-              'Hide track',
+              track.hidden ? 'Show track' : 'Hide track',
               () => controller.updateTrack(track.id, (t) => t.copyWith(hidden: !t.hidden), 'Hide track'),
             ),
           toggle(
-            Icons.volume_off,
+            Icons.volume_off_outlined,
             Icons.volume_up_outlined,
             track.muted,
-            'Mute track',
+            track.muted ? 'Unmute track' : 'Mute track',
             () => controller.updateTrack(track.id, (t) => t.copyWith(muted: !t.muted), 'Mute track'),
           ),
           toggle(
-            Icons.lock,
-            Icons.lock_open,
+            Icons.lock_outline,
+            Icons.lock_open_outlined,
             track.locked,
-            'Lock track',
+            track.locked ? 'Unlock track' : 'Lock track',
             () => controller.updateTrack(track.id, (t) => t.copyWith(locked: !t.locked), 'Lock track'),
           ),
         ],
@@ -983,7 +993,7 @@ class _TrimHandle extends StatelessWidget {
                 right: left ? Radius.zero : const Radius.circular(5),
               ),
             ),
-            child: Icon(left ? Icons.chevron_left : Icons.chevron_right, size: 12, color: Colors.black),
+            child: Icon(left ? Icons.chevron_left : Icons.chevron_right, size: 12, color: Palette.onAccent),
           ),
         ),
       ),
@@ -1031,7 +1041,12 @@ class _ClipBody extends StatelessWidget {
         : isMain
         ? Palette.videoClip
         : Palette.overlayClip;
-    final labelStyle = const TextStyle(fontSize: 10, color: Colors.white, shadows: [Shadow(blurRadius: 3)]);
+    final labelStyle = TextStyle(
+      fontSize: 10,
+      fontWeight: FontWeight.w500,
+      color: Palette.clipText,
+      fontFeatures: tabularFigures,
+    );
     // Labels need some room; very short clips just show their colour.
     final roomy = clip.durationUs / usPerSecond * pps >= 56;
     return ClipRRect(
@@ -1041,7 +1056,9 @@ class _ClipBody extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: highlighted ? Palette.selection : Colors.black.withValues(alpha: 0.35),
+            color: highlighted
+                ? Palette.selection
+                : Colors.black.withValues(alpha: Palette.current.isDark ? 0.35 : 0.12),
             width: highlighted ? 2 : 1,
           ),
         ),
@@ -1094,74 +1111,89 @@ class _ClipBody extends StatelessWidget {
                 ),
               if (roomy)
                 Positioned(
-                  left: 6,
-                  top: 3,
-                  right: 6,
-                  child: Row(
-                    children: [
-                      if (clip.speedRamp != null)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.show_chart, size: 11, color: Colors.white),
+                  left: 0,
+                  top: 0,
+                  right: 0,
+                  child: Container(
+                    height: 17,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    color: Colors.black.withValues(alpha: 0.42),
+                    child: Row(
+                      children: [
+                        if (clip.speedRamp != null)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.show_chart, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.reversedFrom != null)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.history, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.muted || (asset != null && asset.kind == MediaKind.video && !asset.hasAudio))
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.volume_off, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.speed != 1)
+                          Container(
+                            margin: const EdgeInsets.only(right: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: Palette.current.isDark ? 0.54 : 0.12),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: Text('${_speedLabel(clip.speed)}x', style: labelStyle),
+                          ),
+                        if (clip.kind == ClipKind.adjustment)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.tune, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.effects.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.auto_awesome, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.mask != null)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.gradient, size: 11, color: Palette.clipText),
+                          ),
+                        if (clip.blend != LayerBlend.normal)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.layers, size: 11, color: Palette.clipText),
+                          ),
+                        if (locked)
+                          Padding(
+                            padding: EdgeInsets.only(right: 3),
+                            child: Icon(Icons.lock, size: 11, color: Palette.clipText),
+                          ),
+                        Expanded(
+                          child: Text(
+                            clip.name.isEmpty ? (asset?.name ?? 'Clip') : clip.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: labelStyle,
+                          ),
                         ),
-                      if (clip.reversedFrom != null)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.history, size: 11, color: Colors.white),
-                        ),
-                      if (clip.muted || (asset != null && asset.kind == MediaKind.video && !asset.hasAudio))
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.volume_off, size: 11, color: Colors.white),
-                        ),
-                      if (clip.speed != 1)
-                        Container(
-                          margin: const EdgeInsets.only(right: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(3)),
-                          child: Text('${_speedLabel(clip.speed)}x', style: labelStyle),
-                        ),
-                      if (clip.kind == ClipKind.adjustment)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.tune, size: 11, color: Colors.white),
-                        ),
-                      if (clip.effects.isNotEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.auto_awesome, size: 11, color: Colors.white),
-                        ),
-                      if (clip.mask != null)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.gradient, size: 11, color: Colors.white),
-                        ),
-                      if (clip.blend != LayerBlend.normal)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.layers, size: 11, color: Colors.white),
-                        ),
-                      if (locked)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 3),
-                          child: Icon(Icons.lock, size: 11, color: Colors.white),
-                        ),
-                      Expanded(
-                        child: Text(
-                          clip.name.isEmpty ? (asset?.name ?? 'Clip') : clip.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: labelStyle,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               if (roomy)
                 Positioned(
-                  right: 6,
+                  right: 4,
                   bottom: 3,
-                  child: Text(formatClock(clip.durationUs, tenths: true), style: labelStyle),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.42),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(formatClock(clip.durationUs, tenths: true), style: labelStyle),
+                  ),
                 ),
             ],
           ),

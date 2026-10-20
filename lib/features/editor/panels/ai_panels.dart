@@ -63,10 +63,10 @@ class _AiAction extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
         backgroundColor: Palette.accentSoft,
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: Palette.accentText, size: 20),
       ),
       title: Text(title),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
+      subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: Palette.textMuted)),
       onTap: onTap,
     );
   }
@@ -183,12 +183,12 @@ class _AiClipPanelState extends State<AiClipPanel> {
                 ),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
                           backgroundColor: Palette.accentSoft,
-                          child: Icon(Icons.noise_aware, color: Colors.white, size: 20),
+                          child: Icon(Icons.noise_aware, color: Palette.accentText, size: 20),
                         ),
                         title: Text('Noise reduction'),
                         subtitle: Text(
@@ -204,7 +204,7 @@ class _AiClipPanelState extends State<AiClipPanel> {
                   TypedSlider(controller: c, clip: clip, spec: EffectCatalog.denoise, paramKey: 'amount'),
               ],
               if (!video && !sound && !overlay && clip.kind != ClipKind.text)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text('No AI tools for this kind of clip yet.', style: TextStyle(color: Palette.textMuted)),
                 ),
@@ -252,7 +252,7 @@ class _CaptionsPanelState extends State<CaptionsPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Turns the speech on the main track and audio tracks into caption clips. '
             'Recognition runs on this device when it can (Android 13+).',
             style: TextStyle(fontSize: 13, color: Palette.textMuted),
@@ -348,7 +348,7 @@ class _SpeechPanelState extends State<SpeechPanel> {
           if (_loading)
             const LinearProgressIndicator()
           else if (_voices.isEmpty)
-            const Text('No voices found; the device default is used.', style: TextStyle(color: Palette.textMuted))
+            Text('No voices found; the device default is used.', style: TextStyle(color: Palette.textMuted))
           else
             DropdownButtonFormField<SpeechVoice>(
               initialValue: _voice,

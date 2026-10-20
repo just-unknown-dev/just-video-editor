@@ -20,7 +20,7 @@ class PreviewPanel extends StatelessWidget {
       signal2: controller.preview,
       builder: (context, project, session, _) {
         return ColoredBox(
-          color: Colors.black,
+          color: Palette.monitor,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(8),
@@ -38,7 +38,7 @@ class PreviewPanel extends StatelessWidget {
                       else
                         const _NoEnginePlaceholder(),
                       if (project.isEmpty)
-                        const Center(
+                        Center(
                           child: Text('Add media to start', style: TextStyle(color: Palette.textMuted)),
                         ),
                       if (session != null)
@@ -71,7 +71,7 @@ class _NoEnginePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: Palette.surface,
       child: Center(
         child: Padding(
@@ -114,7 +114,7 @@ class TransportBar extends StatelessWidget {
                   ),
                   TextSpan(
                     text: '  /  ${formatClock(project.durationUs, tenths: true)}',
-                    style: const TextStyle(color: Palette.textMuted),
+                    style: TextStyle(color: Palette.textMuted),
                   ),
                 ],
               ),

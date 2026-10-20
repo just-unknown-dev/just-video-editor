@@ -371,7 +371,7 @@ class _GizmoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final guide = Paint()
-      ..color = Palette.snap
+      ..color = Palette.accent
       ..strokeWidth = 1;
     if (guideX) canvas.drawLine(Offset(size.width / 2, 0), Offset(size.width / 2, size.height), guide);
     if (guideY) canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2), guide);
@@ -383,11 +383,11 @@ class _GizmoPainter extends CustomPainter {
       canvas.translate(m.center.dx, m.center.dy);
       canvas.rotate(m.rotationDeg * math.pi / 180);
       final stroke = Paint()
-        ..color = Palette.snap
+        ..color = Palette.accent
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawPath(m.path(), stroke);
-      canvas.drawCircle(Offset.zero, 6, Paint()..color = Palette.snap);
+      canvas.drawCircle(Offset.zero, 6, Paint()..color = Palette.accent);
       if (m.mask.shape == MaskShape.linear) {
         // Arrow towards the side that stays visible.
         final keep = m.mask.invert ? 1.0 : -1.0;

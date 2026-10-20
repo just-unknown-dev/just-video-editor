@@ -70,6 +70,15 @@ class EditorInput {
     EditorShortcut('addText', 'Add text', ['t']),
     EditorShortcut('zoomIn', 'Zoom timeline in', ['mod+equals'], repeats: true),
     EditorShortcut('zoomOut', 'Zoom timeline out', ['mod+minus'], repeats: true),
+    EditorShortcut('markIn', 'Source: mark in', ['i']),
+    EditorShortcut('markOut', 'Source: mark out', ['o']),
+    EditorShortcut('insertSource', 'Source: insert at playhead', ['comma']),
+    EditorShortcut('overwriteSource', 'Source: overwrite at playhead', ['period']),
+    EditorShortcut('workspace1', 'Edit workspace', ['alt+1']),
+    EditorShortcut('workspace2', 'Colour workspace', ['alt+2']),
+    EditorShortcut('workspace3', 'Audio workspace', ['alt+3']),
+    EditorShortcut('workspace4', 'Effects workspace', ['alt+4']),
+    EditorShortcut('workspace5', 'Captions workspace', ['alt+5']),
   ];
 
   /// The input asset: one `editor` map, keyboard only.

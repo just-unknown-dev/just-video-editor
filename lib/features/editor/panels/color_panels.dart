@@ -97,7 +97,12 @@ class _ColorPanelState extends State<ColorPanel> {
     Color(0xFF8E24AA),
     Color(0xFFD81B60),
   ];
-  static const _channelColors = [Colors.white, Color(0xFFFF5A5A), Color(0xFF4CD964), Color(0xFF4C8DFF)];
+  static List<Color> get _channelColors => [
+    Palette.text,
+    const Color(0xFFFF5A5A),
+    const Color(0xFF4CD964),
+    const Color(0xFF4C8DFF),
+  ];
   static const _channelLabels = ['Master', 'Red', 'Green', 'Blue'];
 
   @override
@@ -116,7 +121,7 @@ class _ColorPanelState extends State<ColorPanel> {
       controller: c,
       builder: (context, clip, asset) {
         if (asset != null && !asset.kind.isVisual) {
-          return const PanelSection(
+          return PanelSection(
             title: 'Colour',
             child: Text('Colour applies to visual clips.', style: TextStyle(color: Palette.textMuted)),
           );
@@ -286,7 +291,7 @@ class _ColorPanelState extends State<ColorPanel> {
                     decoration: BoxDecoration(
                       color: _bandColors[i],
                       shape: BoxShape.circle,
-                      border: Border.all(color: i == _band ? Colors.white : Colors.transparent, width: 2.5),
+                      border: Border.all(color: i == _band ? Palette.text : Colors.transparent, width: 2.5),
                     ),
                     child: _bandChanged(clip, i)
                         ? const Center(child: Icon(Icons.circle, size: 6, color: Colors.white))
@@ -579,7 +584,7 @@ class _CurvePainter extends CustomPainter {
       canvas.drawPath(
         _path(g, size),
         Paint()
-          ..color = Colors.white24
+          ..color = Palette.outlineStrong
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5,
       );
@@ -829,7 +834,7 @@ class _MaskPanelState extends State<MaskPanel> {
                 child: Column(
                   children: [
                     if (widget.editOnOpen)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(bottom: 4),
                         child: Text(
                           'Drag on the preview to move the mask; pinch to resize and rotate it.',
@@ -908,10 +913,7 @@ class KeyPanel extends StatelessWidget {
                 onChanged: (on) => c.toggleTypedEffect(EffectCatalog.chromaKey, on),
               ),
               child: chroma == null
-                  ? const Text(
-                      'Removes a green or blue screen.',
-                      style: TextStyle(color: Palette.textMuted, fontSize: 13),
-                    )
+                  ? Text('Removes a green or blue screen.', style: TextStyle(color: Palette.textMuted, fontSize: 13))
                   : Column(
                       children: [
                         Row(
@@ -963,10 +965,7 @@ class KeyPanel extends StatelessWidget {
               title: 'Luma key',
               trailing: Switch(value: luma != null, onChanged: (on) => c.toggleTypedEffect(EffectCatalog.lumaKey, on)),
               child: luma == null
-                  ? const Text(
-                      'Removes dark (or bright) areas.',
-                      style: TextStyle(color: Palette.textMuted, fontSize: 13),
-                    )
+                  ? Text('Removes dark (or bright) areas.', style: TextStyle(color: Palette.textMuted, fontSize: 13))
                   : Column(
                       children: [
                         TypedSlider(controller: c, clip: clip, spec: EffectCatalog.lumaKey, paramKey: 'threshold'),

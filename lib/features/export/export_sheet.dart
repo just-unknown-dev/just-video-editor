@@ -9,6 +9,7 @@ import 'package:just_video_engine/just_video_engine.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/app_settings.dart';
+import '../../widgets/adaptive_panel.dart';
 
 enum ExportQuality {
   low('Smaller file', 0.06),
@@ -50,11 +51,10 @@ class ExportSheet extends StatefulWidget {
   final Future<RenderPlan> Function() compile;
 
   static Future<void> show(BuildContext context, Project project, Future<RenderPlan> Function() compile) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        isDismissible: false,
-        enableDrag: false,
+      showAdaptivePanel<void>(
+        context,
+        dismissible: false,
+        maxWidth: 600,
         builder: (_) => ExportSheet(project: project, engine: service<VideoEngine>(), compile: compile),
       );
 
@@ -173,7 +173,7 @@ class _ExportSheetState extends State<ExportSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         child: AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: _job == null && _error == null ? _options(context) : _progress(context),
@@ -191,10 +191,10 @@ class _ExportSheetState extends State<ExportSheet> {
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Text('Export', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-            ),
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+            Icon(Icons.file_upload_outlined, color: Palette.accentText),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Export', style: Theme.of(context).textTheme.titleLarge)),
+            IconButton(tooltip: 'Close', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
           ],
         ),
         const SizedBox(height: 8),
@@ -281,10 +281,27 @@ class _ExportSheetState extends State<ExportSheet> {
             value: _hdr,
             onChanged: (v) => setState(() => _hdr = v),
           ),
-        const SizedBox(height: 16),
-        Text(
-          '$w × $h · $_fps fps · ${(_bitrate / 1e6).toStringAsFixed(1)} Mbps · about $_estimate',
-          style: const TextStyle(color: Palette.textMuted),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: Palette.surfaceHigh,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Palette.outline),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.info_outline, size: 18, color: Palette.textMuted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '$w × $h · $_fps fps · ${(_bitrate / 1e6).toStringAsFixed(1)} Mbps',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontFeatures: tabularFigures),
+                ),
+              ),
+              Text('about $_estimate', style: Theme.of(context).textTheme.titleSmall),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -308,7 +325,7 @@ class _ExportSheetState extends State<ExportSheet> {
       children: [
         const SizedBox(height: 8),
         if (_error != null) ...[
-          const Icon(Icons.error_outline, color: Palette.danger, size: 40),
+          Icon(Icons.error_outline, color: Palette.danger, size: 40),
           const SizedBox(height: 12),
           Text(_error!, textAlign: TextAlign.center),
         ] else if (done == null && job != null)
@@ -318,7 +335,7 @@ class _ExportSheetState extends State<ExportSheet> {
               children: [
                 Text(
                   'Exporting… ${(s.progress * 100).round()}%',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFeatures: tabularFigures),
                 ),
                 const SizedBox(height: 16),
                 LinearProgressIndicator(
@@ -327,14 +344,14 @@ class _ExportSheetState extends State<ExportSheet> {
                   borderRadius: BorderRadius.circular(3),
                 ),
                 const SizedBox(height: 8),
-                const Text('Keep the app open until export finishes.', style: TextStyle(color: Palette.textMuted)),
+                Text('Keep the app open until export finishes.', style: TextStyle(color: Palette.textMuted)),
               ],
             ),
           )
         else if (done != null) ...[
           Icon(
             done.state == ExportState.completed ? Icons.check_circle : Icons.error_outline,
-            color: done.state == ExportState.completed ? Colors.greenAccent : Palette.danger,
+            color: done.state == ExportState.completed ? Palette.success : Palette.danger,
             size: 44,
           ),
           const SizedBox(height: 12),
@@ -346,7 +363,7 @@ class _ExportSheetState extends State<ExportSheet> {
               _ => 'Export failed: ${done.error ?? 'unknown error'}',
             },
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           if (done.state == ExportState.completed)
             Padding(
@@ -354,7 +371,7 @@ class _ExportSheetState extends State<ExportSheet> {
               child: Text(
                 '${(done.sizeBytes / 1e6).toStringAsFixed(1)} MB in ${(done.elapsedMs / 1000).toStringAsFixed(1)} s',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Palette.textMuted),
+                style: TextStyle(color: Palette.textMuted),
               ),
             ),
         ],
@@ -368,7 +385,7 @@ class _ExportSheetState extends State<ExportSheet> {
   }
 
   Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(top: 14, bottom: 6),
-    child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+    padding: const EdgeInsets.only(top: 16, bottom: 6),
+    child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Palette.textMuted)),
   );
 }

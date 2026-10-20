@@ -6,21 +6,16 @@ import 'package:just_video_core/just_video_core.dart' hide Clip;
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
-import '../export/export_sheet.dart';
-import '../library/library_page.dart' show RenameDialog;
 import 'editor_controller.dart';
 import 'editor_toolbar.dart';
 import 'panels/ai_panels.dart';
-import 'panels/clip_panels.dart';
-import 'panels/color_panels.dart';
-import 'panels/creative_panels.dart';
 import 'panels/edit_panels.dart';
-import 'panels/keyframe_graph.dart';
-import 'panels/media_bin.dart';
 import 'preview/preview_panel.dart';
 import 'shortcuts/editor_input.dart';
-import 'shortcuts/shortcuts_dialog.dart';
 import 'timeline/timeline_view.dart';
+import 'workspace/editor_chrome.dart';
+import 'workspace/monitors.dart';
+import 'workspace/wide_editor.dart';
 
 class EditorPage extends StatefulWidget {
   const EditorPage({super.key, required this.project});
@@ -76,111 +71,16 @@ class _EditorPageState extends State<EditorPage> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 900 && constraints.maxHeight >= 520;
-          return wide ? _DesktopLayout(controller: c) : _PhoneLayout(controller: c);
+          return wide ? WideEditor(controller: c) : _PhoneLayout(controller: c);
         },
       ),
-    );
-  }
-}
-
-Future<void> _rename(BuildContext context, EditorController c) async {
-  final name = await showDialog<String>(
-    context: context,
-    builder: (_) => RenameDialog(initial: c.current.name),
-  );
-  if (name != null) c.rename(name);
-}
-
-class _ProjectTitle extends StatelessWidget {
-  const _ProjectTitle({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return SignalBuilder<Project>(
-      signal: controller.project,
-      builder: (context, p, _) => InkWell(
-        onTap: () => _rename(context, controller),
-        borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Text(
-            p.name,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UndoRedo extends StatelessWidget {
-  const _UndoRedo({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return SignalBuilder<HistoryInfo>(
-      signal: controller.history,
-      builder: (context, h, _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: h.undoLabel == null ? 'Undo' : 'Undo ${h.undoLabel}',
-            onPressed: h.canUndo ? controller.undo : null,
-            icon: const Icon(Icons.undo),
-          ),
-          IconButton(
-            tooltip: h.redoLabel == null ? 'Redo' : 'Redo ${h.redoLabel}',
-            onPressed: h.canRedo ? controller.redo : null,
-            icon: const Icon(Icons.redo),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExportButton extends StatelessWidget {
-  const _ExportButton({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilledButton(
-        onPressed: () async {
-          await controller.pause();
-          await controller.save();
-          if (context.mounted) await ExportSheet.show(context, controller.current, controller.compilePlan);
-        },
-        child: const Text('Export'),
-      ),
-    );
-  }
-}
-
-class _BusyIndicator extends StatelessWidget {
-  const _BusyIndicator({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return SignalBuilder<bool>(
-      signal: controller.busy,
-      builder: (context, busy, _) => busy ? const LinearProgressIndicator(minHeight: 2) : const SizedBox(height: 2),
     );
   }
 }
 
 // -----------------------------------------------------------------------------
-// Phone: preview on top, centred-playhead timeline, contextual toolbar.
+// Phones (and narrow windows): preview on top, a centred-playhead timeline,
+// and a contextual tool bar at the bottom.
 // -----------------------------------------------------------------------------
 
 class _PhoneLayout extends StatelessWidget {
@@ -191,282 +91,51 @@ class _PhoneLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Palette.surface,
       appBar: AppBar(
         titleSpacing: 0,
-        title: _ProjectTitle(controller: controller),
+        title: ProjectTitle(controller: controller),
         actions: [
-          _UndoRedo(controller: controller),
-          _MoreMenu(controller: controller),
-          _ExportButton(controller: controller),
+          UndoRedoButtons(controller: controller),
+          EditorMoreMenu(controller: controller),
+          Padding(
+            padding: const EdgeInsets.only(right: 10, left: 4),
+            child: ExportButton(controller: controller, compact: true),
+          ),
         ],
       ),
       body: Column(
         children: [
-          _BusyIndicator(controller: controller),
-          ReverseProgressBanner(controller: controller),
-          AiTaskBanner(controller: controller),
-          Expanded(flex: 11, child: PreviewPanel(controller: controller)),
-          TransportBar(controller: controller),
-          const Divider(),
-          Expanded(flex: 9, child: TimelineView(controller: controller, fixedPlayhead: true)),
-          SafeArea(top: false, child: EditorToolbar(controller: controller)),
-        ],
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Desktop / tablet: media bin | preview | inspector over a full timeline.
-// -----------------------------------------------------------------------------
-
-class _DesktopLayout extends StatelessWidget {
-  const _DesktopLayout({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: _ProjectTitle(controller: controller),
-        actions: [
-          _UndoRedo(controller: controller),
-          _MoreMenu(controller: controller),
-          const SizedBox(width: 8),
-          _ExportButton(controller: controller),
-        ],
-      ),
-      body: Column(
-        children: [
-          _BusyIndicator(controller: controller),
+          BusyIndicator(controller: controller),
           ReverseProgressBanner(controller: controller),
           AiTaskBanner(controller: controller),
           Expanded(
-            flex: 6,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 280,
-                  child: _Pane(child: MediaBin(controller: controller)),
-                ),
-                Expanded(
-                  child: _Pane(
-                    child: Column(
-                      children: [
-                        Expanded(child: PreviewPanel(controller: controller)),
-                        TransportBar(controller: controller),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 340,
-                  child: _Pane(child: _Inspector(controller: controller)),
-                ),
-              ],
+            flex: 11,
+            child: ColoredBox(
+              color: Palette.monitor,
+              child: PreviewPanel(controller: controller),
             ),
           ),
-          _TimelineToolRow(controller: controller),
-          Expanded(flex: 4, child: TimelineView(controller: controller, fixedPlayhead: false, showTrackHeaders: true)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pane extends StatelessWidget {
-  const _Pane({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Palette.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
-  }
-}
-
-class _Inspector extends StatelessWidget {
-  const _Inspector({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return SignalConsumer(
-      signals: [controller.selection],
-      builder: (context, _) {
-        final clip = controller.selectedClip;
-        if (clip == null) {
-          return ListView(
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text('Project', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-              CanvasPanel(controller: controller),
-              CaptionsPanel(controller: controller),
-              SpeechPanel(controller: controller),
-            ],
-          );
-        }
-        return ListView(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(
-                clip.name.isEmpty ? 'Clip' : clip.name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (clip.kind == ClipKind.text) TextPanel(controller: controller),
-            if (clip.kind != ClipKind.adjustment) TransformPanel(controller: controller),
-            KeyframeGraphPanel(controller: controller),
-            BlendPanel(controller: controller),
-            if (!clip.kind.isOverlayOnly) CropPanel(controller: controller),
-            ColorPanel(controller: controller),
-            EffectsPanel(controller: controller),
-            MaskPanel(controller: controller, editOnOpen: false),
-            if (clip.kind != ClipKind.adjustment) KeyPanel(controller: controller),
-            if (clip.kind == ClipKind.media || clip.kind == ClipKind.solid) SpeedPanel(controller: controller),
-            VolumePanel(controller: controller),
-            AiClipPanel(controller: controller),
-            const SizedBox(height: 24),
-          ],
-        );
-      },
-    );
-  }
-}
-
-Future<void> _dialog(BuildContext context, Widget child) => showDialog<void>(
-  context: context,
-  builder: (context) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
-      child: SingleChildScrollView(child: child),
-    ),
-  ),
-);
-
-class _TimelineToolRow extends StatelessWidget {
-  const _TimelineToolRow({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.outline)),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Split (S)',
-            onPressed: controller.splitAtPlayhead,
-            icon: const Icon(Icons.content_cut, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Delete (Del)',
-            onPressed: controller.deleteSelection,
-            icon: const Icon(Icons.delete_outline, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Ripple delete (Shift+Del)',
-            onPressed: () => controller.deleteSelection(ripple: true),
-            icon: const Icon(Icons.playlist_remove, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Duplicate (Ctrl+D)',
-            onPressed: controller.duplicateSelection,
-            icon: const Icon(Icons.copy_all_outlined, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Add marker (M)',
-            onPressed: controller.addMarkerAtPlayhead,
-            icon: const Icon(Icons.bookmark_add_outlined, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Copy (Ctrl+C)',
-            onPressed: controller.copySelection,
-            icon: const Icon(Icons.content_copy, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Paste (Ctrl+V)',
-            onPressed: controller.paste,
-            icon: const Icon(Icons.content_paste, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Freeze frame',
-            onPressed: controller.freezeFrame,
-            icon: const Icon(Icons.ac_unit, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Reverse',
-            onPressed: controller.reverseSelected,
-            icon: const Icon(Icons.history, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Detach audio',
-            onPressed: controller.detachAudio,
-            icon: const Icon(Icons.call_split, size: 20),
-          ),
-          const VerticalDivider(indent: 10, endIndent: 10),
-          IconButton(tooltip: 'Add text (T)', onPressed: controller.addText, icon: const Icon(Icons.title, size: 20)),
-          IconButton(
-            tooltip: 'Stickers',
-            onPressed: () => _dialog(context, StickerPanel(controller: controller)),
-            icon: const Icon(Icons.emoji_emotions_outlined, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Sounds',
-            onPressed: () => _dialog(context, SoundLibraryPanel(controller: controller)),
-            icon: const Icon(Icons.library_music_outlined, size: 20),
-          ),
-          IconButton(
-            tooltip: 'Voice-over',
-            onPressed: () => _dialog(context, VoiceOverPanel(controller: controller)),
-            icon: const Icon(Icons.mic_none, size: 20),
-          ),
-          const VerticalDivider(indent: 10, endIndent: 10),
-          ValueListenableBuilder<bool>(
-            valueListenable: controller.settings.snapping,
-            builder: (context, on, _) => IconButton(
-              tooltip: 'Snapping',
-              isSelected: on,
-              onPressed: () => controller.settings.snapping.value = !on,
-              icon: Icon(Icons.align_horizontal_center, size: 20, color: on ? Palette.snap : null),
+          SignalBuilder<Project>(
+            signal: controller.project,
+            builder: (context, project, _) => MonitorTransport(
+              position: controller.playheadUs,
+              playing: controller.playing,
+              durationUs: () => project.durationUs,
+              frameRate: () => project.settings.frameRate,
+              onPlay: controller.togglePlay,
+              onStep: controller.stepFrames,
+              onSeek: controller.seek,
             ),
           ),
-          const Spacer(),
-          const Icon(Icons.zoom_out, size: 18, color: Palette.textMuted),
-          SizedBox(
-            width: 180,
-            child: SignalBuilder<double>(
-              signal: controller.pixelsPerSecond,
-              builder: (context, pps, _) => Slider(
-                value: (pps.clamp(1, 1200)).toDouble(),
-                min: 1,
-                max: 1200,
-                onChanged: (v) => controller.pixelsPerSecond.value = v,
-              ),
+          Expanded(
+            flex: 9,
+            child: ColoredBox(
+              color: Palette.timeline,
+              child: TimelineView(controller: controller, fixedPlayhead: true),
             ),
           ),
-          const Icon(Icons.zoom_in, size: 18, color: Palette.textMuted),
+          SafeArea(top: false, child: EditorToolbar(controller: controller)),
         ],
       ),
     );
@@ -551,6 +220,16 @@ class _EditorShortcutsState extends State<_EditorShortcuts> {
         c.pixelsPerSecond.value = (c.pixelsPerSecond.value * 1.25).clamp(1, 1200);
       case 'zoomOut':
         c.pixelsPerSecond.value = (c.pixelsPerSecond.value / 1.25).clamp(1, 1200);
+      case 'markIn':
+        c.source.markIn();
+      case 'markOut':
+        c.source.markOut();
+      case 'insertSource':
+        c.editFromSource(SourceEditMode.insert);
+      case 'overwriteSource':
+        c.editFromSource(SourceEditMode.overwrite);
+      case 'workspace1' || 'workspace2' || 'workspace3' || 'workspace4' || 'workspace5':
+        c.settings.workspace.value = Workspace.values[int.parse(shortcut.substring(9)) - 1].name;
     }
   }
 
@@ -563,58 +242,4 @@ class _EditorShortcutsState extends State<_EditorShortcuts> {
     },
     child: widget.child,
   );
-}
-
-/// Editor settings and tools that are not editing actions.
-class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({required this.controller});
-
-  final EditorController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final proxies = controller.proxies;
-    return ListenableBuilder(
-      listenable: Listenable.merge([proxies.enabled, proxies.making]),
-      builder: (context, _) {
-        final making = proxies.making.value;
-        final progress = making.isEmpty ? null : making.values.fold<double>(0, (a, b) => a + b) / making.length;
-        return PopupMenuButton<String>(
-          tooltip: 'More',
-          icon: Badge(isLabelVisible: making.isNotEmpty, smallSize: 8, child: const Icon(Icons.more_vert)),
-          onSelected: (v) {
-            switch (v) {
-              case 'proxies':
-                proxies.enabled.value = !proxies.enabled.value;
-              case 'shortcuts':
-                ShortcutsDialog.show(context);
-            }
-          },
-          itemBuilder: (_) => [
-            CheckedPopupMenuItem(
-              value: 'proxies',
-              checked: proxies.enabled.value,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Edit with proxies'),
-                subtitle: Text(
-                  progress != null
-                      ? 'Making ${making.length} proxy file${making.length == 1 ? '' : 's'}… ${(progress * 100).round()}%'
-                      : 'Smoother playback of large videos. Exports use the originals.',
-                ),
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'shortcuts',
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.keyboard_outlined),
-                title: Text('Keyboard shortcuts'),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:just_storage/just_storage.dart';
 import 'package:just_video_core/just_video_core.dart';
@@ -30,6 +31,15 @@ class AppSettings {
   /// Imported LUTs as `name|uri` entries.
   final ValueNotifier<List<String>> importedLooks = ValueNotifier(const []);
 
+  /// Light, dark, or as the system is set.
+  final ValueNotifier<ThemeMode> themeMode = ValueNotifier(ThemeMode.system);
+
+  /// The editor workspace last used on wide screens.
+  final ValueNotifier<String> workspace = ValueNotifier('edit');
+
+  /// Panel split positions by workspace and splitter (fractions 0..1).
+  final ValueNotifier<Map<String, double>> panelSplits = ValueNotifier(const {});
+
   Future<void> _load() async {
     final aspect = await _storage.read('defaultAspect');
     defaultAspect.value = AspectPreset.values.firstWhere(
@@ -48,11 +58,26 @@ class AppSettings {
       importedLooks.value = const [];
     }
 
+    final mode = await _storage.read('themeMode');
+    themeMode.value = ThemeMode.values.firstWhere((m) => m.name == mode, orElse: () => ThemeMode.system);
+    workspace.value = await _storage.read('workspace') ?? 'edit';
+    try {
+      panelSplits.value = {
+        for (final e in (jsonDecode(await _storage.read('panelSplits') ?? '{}') as Map).entries)
+          e.key as String: (e.value as num).toDouble(),
+      };
+    } on FormatException {
+      panelSplits.value = const {};
+    }
+
     defaultAspect.addListener(() => _storage.write('defaultAspect', defaultAspect.value.name));
     exportShortSide.addListener(() => _storage.write('exportShortSide', '${exportShortSide.value}'));
     exportFrameRate.addListener(() => _storage.write('exportFrameRate', '${exportFrameRate.value}'));
     exportQuality.addListener(() => _storage.write('exportQuality', exportQuality.value));
     snapping.addListener(() => _storage.write('snapping', '${snapping.value}'));
     importedLooks.addListener(() => _storage.write('importedLooks', jsonEncode(importedLooks.value)));
+    themeMode.addListener(() => _storage.write('themeMode', themeMode.value.name));
+    workspace.addListener(() => _storage.write('workspace', workspace.value));
+    panelSplits.addListener(() => _storage.write('panelSplits', jsonEncode(panelSplits.value)));
   }
 }
