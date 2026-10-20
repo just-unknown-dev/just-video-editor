@@ -1,12 +1,12 @@
 {
-    "name": "just_video_editor",
-    "short_name": "just_video_editor",
+    "name": "Just Video Editor",
+    "short_name": "Just Video",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#121214",
+    "theme_color": "#121214",
+    "description": "Edit videos in your browser: multi-track timeline, effects, colour and export.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
