@@ -3,8 +3,19 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_inputs/just_inputs.dart';
 import 'package:just_storage/just_storage.dart';
+
+/// Whether a text field has the keyboard, so keys are typing rather than
+/// shortcuts. The focus node of a field belongs to a widget inside its
+/// [EditableText], so the field is found among the focused widget's
+/// ancestors.
+bool textFieldHasFocus() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null || !context.mounted) return false;
+  return context.widget is EditableText || context.findAncestorStateOfType<EditableTextState>() != null;
+}
 
 /// One editor command a key can run.
 class EditorShortcut {

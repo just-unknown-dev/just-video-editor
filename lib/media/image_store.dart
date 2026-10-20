@@ -26,12 +26,19 @@ abstract class ImageStore {
 
   static String fileNameFor(String key) => '${sha1.convert(utf8.encode(key))}.png';
 
+  /// Width and height of a PNG, from its header (the IHDR chunk right after
+  /// the signature); other images are decoded. Works on every platform
+  /// (`ImageDescriptor` sizes are not available on the web).
   static Future<(int, int)> pngSize(Uint8List png) async {
-    final buffer = await ui.ImmutableBuffer.fromUint8List(png);
-    final descriptor = await ui.ImageDescriptor.encoded(buffer);
-    final size = (descriptor.width, descriptor.height);
-    descriptor.dispose();
-    buffer.dispose();
+    if (png.length >= 24 && ascii.decode(png.sublist(12, 16), allowInvalid: true) == 'IHDR') {
+      final header = ByteData.sublistView(png);
+      return (header.getUint32(16), header.getUint32(20));
+    }
+    final codec = await ui.instantiateImageCodec(png);
+    final image = (await codec.getNextFrame()).image;
+    final size = (image.width, image.height);
+    image.dispose();
+    codec.dispose();
     return size;
   }
 }

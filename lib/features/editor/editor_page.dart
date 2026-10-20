@@ -12,6 +12,7 @@ import 'panels/ai_panels.dart';
 import 'panels/edit_panels.dart';
 import 'preview/preview_panel.dart';
 import 'shortcuts/editor_input.dart';
+import 'shortcuts/shortcut_scope.dart';
 import 'timeline/timeline_view.dart';
 import 'workspace/editor_chrome.dart';
 import 'workspace/monitors.dart';
@@ -157,18 +158,18 @@ class _EditorShortcuts extends StatefulWidget {
 }
 
 /// Keys go to the shared [EditorInput] (rebindable just_inputs actions);
-/// the shortcuts they run act on the editor. Keys typed into a text field
-/// are left to it.
+/// the shortcuts they run act on the editor. [ShortcutScope] leaves keys
+/// typed into text fields alone.
 class _EditorShortcutsState extends State<_EditorShortcuts> {
   final _input = service<EditorInput>();
 
-  bool get _typing => FocusManager.instance.primaryFocus?.context?.widget is EditableText;
-
-  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+  bool _onKey(KeyEvent event, {required bool typing}) {
+    // Key state stays in step while typing (a key held into a field is
+    // released there), but nothing runs.
     final fired = _input.handle(event);
-    if (_typing || fired.isEmpty) return KeyEventResult.ignored;
+    if (typing || fired.isEmpty) return false;
     fired.forEach(_run);
-    return KeyEventResult.handled;
+    return true;
   }
 
   void _run(String shortcut) {
@@ -234,12 +235,6 @@ class _EditorShortcutsState extends State<_EditorShortcuts> {
   }
 
   @override
-  Widget build(BuildContext context) => Focus(
-    autofocus: true,
-    onKeyEvent: _onKey,
-    onFocusChange: (focused) {
-      if (!focused && FocusManager.instance.primaryFocus == null) _input.releaseAll();
-    },
-    child: widget.child,
-  );
+  Widget build(BuildContext context) =>
+      ShortcutScope(onKey: _onKey, onKeyboardLost: _input.releaseAll, child: widget.child);
 }
