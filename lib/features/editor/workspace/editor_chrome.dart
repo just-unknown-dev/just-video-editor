@@ -226,44 +226,47 @@ class WorkspaceSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme.labelMedium!;
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Palette.surfaceHigh,
+    // A Material (not a coloured box) so the buttons' hover and press show.
+    return Material(
+      color: Palette.surfaceHigh,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Palette.outline),
+        side: BorderSide(color: Palette.outline),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, w) in Workspace.values.indexed)
-            Tooltip(
-              message: '${w.label} workspace (Alt+${i + 1})',
-              child: InkWell(
-                onTap: () => onChanged(w),
-                borderRadius: BorderRadius.circular(6),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  padding: EdgeInsets.symmetric(horizontal: iconsOnly ? 8 : 12),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: w == current ? Palette.accent : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: iconsOnly
-                      ? Icon(w.icon, size: 16, color: w == current ? Palette.onAccent : Palette.textMuted)
-                      : Text(
-                          w.label,
-                          style: text.copyWith(
-                            color: w == current ? Palette.onAccent : Palette.textMuted,
-                            fontWeight: w == current ? FontWeight.w600 : FontWeight.w500,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.all(3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, w) in Workspace.values.indexed)
+              Tooltip(
+                message: '${w.label} workspace (Alt+${i + 1})',
+                child: InkWell(
+                  onTap: () => onChanged(w),
+                  borderRadius: BorderRadius.circular(6),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: EdgeInsets.symmetric(horizontal: iconsOnly ? 8 : 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: w == current ? Palette.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: iconsOnly
+                        ? Icon(w.icon, size: 16, color: w == current ? Palette.onAccent : Palette.textMuted)
+                        : Text(
+                            w.label,
+                            style: text.copyWith(
+                              color: w == current ? Palette.onAccent : Palette.textMuted,
+                              fontWeight: w == current ? FontWeight.w600 : FontWeight.w500,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

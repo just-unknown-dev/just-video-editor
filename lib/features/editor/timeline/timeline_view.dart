@@ -743,7 +743,7 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
       height: videoRowH,
       child: FilledButton.icon(
         style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-        onPressed: () => c.importMedia(MediaPickRequest.visual),
+        onPressed: () => c.importMedia(MediaPickRequest.all),
         icon: const Icon(Icons.add),
         label: const Text('Add media'),
       ),
@@ -1082,7 +1082,7 @@ class _ClipBody extends StatelessWidget {
                 CustomPaint(
                   painter: WaveformPainter(
                     clip: clip,
-                    peaks: () => controller.waveforms.peek(asset.uri),
+                    peaks: () => controller.waveforms.peek(asset),
                     pps: pps,
                     muted: clip.muted,
                     repaint: controller.waveforms.loaded,

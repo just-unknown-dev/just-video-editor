@@ -15,8 +15,8 @@ import '../editor_controller.dart';
 List<Widget> mediaBinActions(EditorController controller) => [
   PanelIconButton(
     icon: Icons.add_photo_alternate_outlined,
-    tooltip: 'Import video or pictures',
-    onPressed: () => controller.importMedia(MediaPickRequest.visual),
+    tooltip: 'Import media (video, pictures or sound)',
+    onPressed: () => controller.importMedia(MediaPickRequest.all),
   ),
   PanelIconButton(
     icon: Icons.library_music_outlined,
@@ -93,7 +93,7 @@ class _MediaBinState extends State<MediaBin> {
                   Text('Import media to start', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: () => c.importMedia(MediaPickRequest.visual),
+                    onPressed: () => c.importMedia(MediaPickRequest.all),
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Import'),
                   ),

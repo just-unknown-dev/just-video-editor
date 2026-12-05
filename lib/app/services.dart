@@ -12,13 +12,14 @@ import '../media/proxy_library.dart';
 import '../media/sound_library.dart';
 import '../media/thumbnail_cache.dart';
 import '../media/waveform_cache.dart';
+import '../media/waveform_store.dart';
 
 /// Registers app-wide services with just_di.
 Future<void> registerServices() async {
   final engine = VideoEngine.create();
   JustDi.registerSingleton<VideoEngine>(engine);
   JustDi.registerSingleton<ThumbnailCache>(ThumbnailCache(engine));
-  JustDi.registerSingleton<WaveformCache>(WaveformCache(engine));
+  JustDi.registerSingleton<WaveformCache>(WaveformCache(engine, WaveformStore.open()));
   JustDi.registerSingleton<GraphicsRasterizer>(GraphicsRasterizer(await ImageStore.open()));
   JustDi.registerLazySingleton<SoundLibrary>(SoundLibrary.new);
   JustDi.registerSingleton<ProjectRepository>(await ProjectRepository.open());

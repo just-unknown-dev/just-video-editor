@@ -275,46 +275,53 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
-      width: 232,
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        border: Border(right: BorderSide(color: Palette.outline)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const BrandMark(size: 30),
-              const SizedBox(width: 10),
-              Expanded(child: Text('Just Video\nEditor', style: text.titleSmall?.copyWith(height: 1.15))),
-            ],
-          ),
-          const SizedBox(height: 28),
-          FilledButton.icon(onPressed: onNew, icon: const Icon(Icons.add, size: 18), label: const Text('New project')),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: onImport,
-            icon: const Icon(Icons.file_open_outlined, size: 18),
-            label: const Text('Import project'),
-          ),
-          const SizedBox(height: 20),
-          ListTile(
-            selected: true,
-            leading: const Icon(Icons.home_outlined, size: 20),
-            title: const Text('Home'),
-            onTap: () {},
-          ),
-          const Spacer(),
-          Row(
-            children: [
-              Expanded(child: Text('Theme', style: text.bodySmall)),
-              const ThemeModeButton(),
-            ],
-          ),
-        ],
+    // A Material (not a coloured box) so the Home tile shows its highlight.
+    return Material(
+      color: Palette.surface,
+      child: Container(
+        width: 232,
+        padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
+        decoration: BoxDecoration(
+          border: Border(right: BorderSide(color: Palette.outline)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const BrandMark(size: 30),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Just Video\nEditor', style: text.titleSmall?.copyWith(height: 1.15))),
+              ],
+            ),
+            const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: onNew,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('New project'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: onImport,
+              icon: const Icon(Icons.file_open_outlined, size: 18),
+              label: const Text('Import project'),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              selected: true,
+              leading: const Icon(Icons.home_outlined, size: 20),
+              title: const Text('Home'),
+              onTap: () {},
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                Expanded(child: Text('Theme', style: text.bodySmall)),
+                const ThemeModeButton(),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

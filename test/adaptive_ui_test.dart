@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_video_editor/app/theme.dart';
 import 'package:just_video_editor/widgets/adaptive_panel.dart';
+import 'package:just_video_editor/widgets/editor_panel.dart';
 
 Widget _app(Brightness brightness, Widget child) => MaterialApp(
   theme: buildTheme(brightness == Brightness.dark ? AppPalette.dark : AppPalette.light),
@@ -44,6 +45,22 @@ void main() {
     expect(find.byType(PanelDialog), findsNothing);
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('panel body'), findsOneWidget);
+  });
+
+  testWidgets('list tiles in an editor panel paint on its surface', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        Brightness.dark,
+        EditorPanel(
+          id: 'test',
+          tabs: [PanelTab('Sounds', (_) => ListTile(selected: true, title: const Text('Click'), onTap: () {}))],
+        ),
+      ),
+    );
+    // ListTile reports a coloured box between it and its Material, which
+    // would hide its highlight.
+    expect(tester.takeException(), isNull);
+    expect(find.text('Click'), findsOneWidget);
   });
 
   testWidgets('the palette follows the theme brightness', (tester) async {

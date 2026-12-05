@@ -109,9 +109,15 @@ class EditorController {
     session.state.addListener(_onPreviewState);
     proxies.enabled.addListener(_onProxiesChanged);
     proxies.ready.addListener(_onProxiesChanged);
+    playing.addListener(_onPlayingChanged);
+    source.playing.addListener(_onPlayingChanged);
     _requestProxies();
     await _sendPlan();
   }
+
+  /// Thumbnails wait while either monitor plays, so they do not compete
+  /// with it for decoding.
+  void _onPlayingChanged() => thumbnails.paused = playing.value || source.playing.value;
 
   /// Proxies came or went (or were switched): the preview reloads its media.
   void _onProxiesChanged() {
@@ -794,7 +800,7 @@ class EditorController {
     }
     busy.value = true;
     try {
-      final peaks = await waveforms.get(asset.uri);
+      final peaks = await waveforms.get(asset);
       if (peaks == null) return;
       final beats = BeatDetector.detect(peaks, WaveformCache.peaksPerSecond);
       final times = [
@@ -842,6 +848,9 @@ class EditorController {
     _ticker.dispose();
     proxies.enabled.removeListener(_onProxiesChanged);
     proxies.ready.removeListener(_onProxiesChanged);
+    playing.removeListener(_onPlayingChanged);
+    source.playing.removeListener(_onPlayingChanged);
+    thumbnails.paused = false;
     final session = preview.value;
     session?.state.removeListener(_onPreviewState);
     preview.value = null;

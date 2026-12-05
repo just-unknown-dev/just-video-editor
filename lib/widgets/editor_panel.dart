@@ -65,56 +65,55 @@ class _EditorPanelState extends State<EditorPanel> {
     final tabs = widget.tabs;
     final active = tabs[_index];
     final text = Theme.of(context).textTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Palette.surface,
+    // A Material (not a coloured box) so list tiles and ink in the panel
+    // paint their highlights on it.
+    return Material(
+      color: Palette.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Palette.outline),
+        side: BorderSide(color: Palette.outline),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: 34,
-              padding: const EdgeInsets.only(left: 4, right: 4),
-              decoration: BoxDecoration(
-                color: Palette.surface,
-                border: Border(bottom: BorderSide(color: Palette.outline)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < tabs.length; i++)
-                            _TabLabel(
-                              title: tabs[i].title,
-                              selected: i == _index,
-                              style: text.labelMedium!,
-                              onTap: () => setState(() => EditorPanel._chosen[widget.id] = tabs[i].title),
-                            ),
-                        ],
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 34,
+            padding: const EdgeInsets.only(left: 4, right: 4),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: Palette.outline)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < tabs.length; i++)
+                          _TabLabel(
+                            title: tabs[i].title,
+                            selected: i == _index,
+                            style: text.labelMedium!,
+                            onTap: () => setState(() => EditorPanel._chosen[widget.id] = tabs[i].title),
+                          ),
+                      ],
                     ),
                   ),
-                  ...?active.actions?.call(context),
-                ],
-              ),
+                ),
+                ...?active.actions?.call(context),
+              ],
             ),
-            Expanded(
-              child: KeyedSubtree(
-                key: ValueKey(active.title),
-                child: widget.padded
-                    ? Padding(padding: const EdgeInsets.only(top: 4), child: active.builder(context))
-                    : active.builder(context),
-              ),
+          ),
+          Expanded(
+            child: KeyedSubtree(
+              key: ValueKey(active.title),
+              child: widget.padded
+                  ? Padding(padding: const EdgeInsets.only(top: 4), child: active.builder(context))
+                  : active.builder(context),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

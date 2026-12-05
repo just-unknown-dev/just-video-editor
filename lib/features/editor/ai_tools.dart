@@ -58,7 +58,7 @@ extension AiTools on EditorController {
       notify('This clip has no sound');
       return;
     }
-    final peaks = await waveforms.get(asset.uri);
+    final peaks = await waveforms.get(asset);
     if (peaks == null) {
       notify('Could not read the sound of this clip');
       return;
