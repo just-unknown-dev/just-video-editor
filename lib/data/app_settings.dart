@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:just_storage/just_storage.dart';
 import 'package:just_video_core/just_video_core.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 /// User preferences, persisted with just_storage.
 class AppSettings {

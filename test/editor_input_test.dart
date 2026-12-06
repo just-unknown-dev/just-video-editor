@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_di/just_di.dart';
 import 'package:just_inputs/just_inputs.dart';
 import 'package:just_video_editor/features/editor/shortcuts/editor_input.dart';
 import 'package:just_video_editor/features/editor/shortcuts/shortcuts_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   late EditorInput input;

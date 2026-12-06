@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The colours of one theme, taken from the logo: coral on neutral greys.
 /// Coral marks what is active (playhead, selection, the current tab, the

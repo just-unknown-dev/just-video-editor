@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_video_editor/app/theme.dart';
 import 'package:just_video_editor/widgets/adaptive_panel.dart';
 import 'package:just_video_editor/widgets/editor_panel.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _app(Brightness brightness, Widget child) => MaterialApp(
   theme: buildTheme(brightness == Brightness.dark ? AppPalette.dark : AppPalette.light),

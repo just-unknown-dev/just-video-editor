@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart' hide Clip;
 import 'package:just_signals/just_signals.dart';
 import 'package:just_video_core/just_video_core.dart';
+import 'package:material_ui/material_ui.dart' hide Clip;
 
 import '../../../app/theme.dart';
 import '../color_editing.dart';

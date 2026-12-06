@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:just_signals/just_signals.dart';
 import 'package:just_video_core/just_video_core.dart' hide Clip;
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/services.dart';
 import '../../../app/theme.dart';
