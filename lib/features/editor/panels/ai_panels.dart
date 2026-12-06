@@ -1,17 +1,16 @@
 import 'dart:async';
 
 import 'package:just_signals/just_signals.dart';
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 import 'package:material_ui/material_ui.dart' hide Clip;
 
 import '../../../app/theme.dart';
+import '../../../widgets/host_sheet.dart';
 import '../ai_tools.dart';
 import '../color_editing.dart';
 import '../editor_controller.dart';
 import 'clip_panels.dart';
 import 'color_panels.dart' show TypedSlider;
-import '../../../widgets/host_sheet.dart';
 
 /// Shows the running analysis with its progress and a cancel button.
 class AiTaskBanner extends StatelessWidget {

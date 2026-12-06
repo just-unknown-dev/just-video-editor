@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 import 'package:just_video_engine/web_files.dart';
 import 'package:web/web.dart' as web;

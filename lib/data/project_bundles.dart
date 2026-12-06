@@ -1,4 +1,3 @@
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 
 import 'project_bundles_io.dart' if (dart.library.js_interop) 'project_bundles_web.dart' as impl;

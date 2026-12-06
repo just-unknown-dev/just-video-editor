@@ -1,5 +1,5 @@
 import 'package:just_signals/just_signals.dart';
-import 'package:just_video_core/just_video_core.dart' hide Clip;
+import 'package:just_video_engine/just_video_engine.dart' hide Clip;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/services.dart';

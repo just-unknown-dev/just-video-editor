@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 import 'package:path_provider/path_provider.dart';
 

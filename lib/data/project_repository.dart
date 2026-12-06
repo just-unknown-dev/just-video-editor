@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_database/just_database.dart';
-import 'package:just_video_core/just_video_core.dart';
+import 'package:just_video_engine/just_video_engine.dart';
 
 import 'document_store.dart';
 import 'sql.dart';

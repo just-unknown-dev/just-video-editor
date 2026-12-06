@@ -1,4 +1,4 @@
-import 'package:just_video_core/just_video_core.dart' hide Clip;
+import 'package:just_video_engine/just_video_engine.dart' hide Clip;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/services.dart';
@@ -8,8 +8,8 @@ import '../../data/project_repository.dart';
 import '../../widgets/adaptive_panel.dart';
 import '../../widgets/theme_mode_button.dart';
 import '../../widgets/thumbnail_image.dart';
-import '../editor/workspace/editor_chrome.dart' show BrandMark;
 import '../editor/editor_page.dart';
+import '../editor/workspace/editor_chrome.dart' show BrandMark;
 import 'library_actions.dart';
 
 class LibraryPage extends StatefulWidget {

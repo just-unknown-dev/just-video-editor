@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Size;
 
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 
 import 'color_editing.dart';

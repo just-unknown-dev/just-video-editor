@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_editor/media/thumbnail_cache.dart';
 import 'package:just_video_editor/media/waveform_cache.dart';
 import 'package:just_video_editor/media/waveform_store.dart';

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:just_video_core/just_video_core.dart';
+import 'package:just_video_engine/just_video_engine.dart';
 
 import 'image_store.dart';
 

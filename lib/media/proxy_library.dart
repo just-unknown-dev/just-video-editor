@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_storage/just_storage.dart';
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 
 import 'proxy_files_io.dart' if (dart.library.js_interop) 'proxy_files_web.dart' as files;

@@ -4,7 +4,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' as widgets show Clip;
 import 'package:just_signals/just_signals.dart';
-import 'package:just_video_core/just_video_core.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 import 'package:material_ui/material_ui.dart' hide Clip;
 

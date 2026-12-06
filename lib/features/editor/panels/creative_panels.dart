@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:just_colours/just_colours.dart';
 import 'package:just_signals/just_signals.dart';
-import 'package:just_video_core/just_video_core.dart';
+import 'package:just_video_engine/just_video_engine.dart';
 import 'package:material_ui/material_ui.dart' hide Clip;
 
 import '../../../app/services.dart';
 import '../../../app/theme.dart';
 import '../../../media/sound_library.dart';
+import '../../../widgets/host_sheet.dart';
 import '../editor_controller.dart';
 import 'clip_panels.dart';
-import '../../../widgets/host_sheet.dart';
 
 // -----------------------------------------------------------------------------
 // Text

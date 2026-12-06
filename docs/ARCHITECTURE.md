@@ -5,7 +5,7 @@
 | Topic | Decision |
 |---|---|
 | Platforms | Android first, then Desktop (Windows/macOS/Linux), then Web. iOS folder kept but out of scope. |
-| Engine | Pure-Dart editing core shared by every platform, behind a `VideoEngine` interface. Android engine on **Jetpack Media3 1.11** (`CompositionPlayer` preview, `Transformer` export, GPU `GlEffect`s, hardware codecs). Desktop on FFmpeg over FFI with a Flutter (GPU shader) compositor; Web on WebCodecs with the same compositor. |
+| Engine | Pure-Dart editing core (part of `just_video_engine`, its own repository) shared by every platform, behind a `VideoEngine` interface. Android engine on **Jetpack Media3 1.11** (`CompositionPlayer` preview, `Transformer` export, GPU `GlEffect`s, hardware codecs). Desktop on FFmpeg over FFI with a Flutter (GPU shader) compositor; Web on WebCodecs with the same compositor. |
 | UX | Adaptive: a touch layout on phones; Premiere Pro-style workspaces (Edit, Colour, Audio, Effects, Captions) with resizable panels and Source/Program monitors on tablets, desktops and the web; same project format. |
 | Look | Brand from the logo: coral `#F5746F` as the one accent on neutral greys; dark and light themes (follows the system, switchable); Inter (bundled, OFL) with tabular digits for timecodes. |
 | v1 scope | Core timeline, text/stickers/audio, color/compositing, AI tools — delivered in the phases below. |
@@ -26,7 +26,7 @@
                 │ EditorController (just_signals: project, playhead,
                 │ selection, zoom …) applies EditCommands via History
 ┌───────────────▼──────────────────────────────────────────────────┐
-│ packages/just_video_core  (pure Dart, no Flutter)                │
+│ packages/just_video_engine: lib/src/core (pure Dart, no Flutter) │
 │  model/    Project, MediaAsset, Track, Clip, Keyframes, Effects  │
 │  edit/     EditCommand ops: insert, move, trim, split, ripple …  │
 │  history/  undo/redo with coalescing                             │
@@ -35,7 +35,7 @@
 └───────────────┬──────────────────────────────────────────────────┘
                 │ RenderPlan (JSON)
 ┌───────────────▼──────────────────────────────────────────────────┐
-│ packages/just_video_engine  (Flutter plugin)                     │
+│ packages/just_video_engine: backends  (Flutter plugin)           │
 │  Dart: VideoEngine, PreviewSession, ExportJob, MediaProbe        │
 │  android/ Kotlin: Media3 CompositionPlayer → SurfaceProducer      │
 │           texture, Transformer export, LayerCompositorEffect     │
@@ -50,7 +50,7 @@
 
 - **Time** is integer microseconds everywhere (matches Media3). Frame rates are rationals; snapping to frames happens in the core.
 - **Model is immutable.** Every edit is an `EditCommand` that maps `Project → Project`; `History` stores snapshots, so undo/redo is exact and cheap (structural sharing).
-- **The engine never sees the editing model.** The core compiles the project into a `RenderPlan` (layers → sequences of segments with gaps, per-segment effects, keyframed transforms, audio mix). Each engine backend only has to render a plan, which keeps Android/Desktop/Web interchangeable.
+- **The engine backends never see the editing model.** The core compiles the project into a `RenderPlan` (layers → sequences of segments with gaps, per-segment effects, keyframed transforms, audio mix). Each engine backend only has to render a plan, which keeps Android/Desktop/Web interchangeable.
 - **Preview = export.** The same plan drives `CompositionPlayer` and `Transformer`, so what you see is what you export.
 - Platform calls go through a typed method/event channel API in `just_video_engine` (Android), or straight to the desktop/web engines in Dart; platforms without a backend (or a desktop without FFmpeg) get `UnsupportedVideoEngine` so the UI still runs.
 
@@ -95,7 +95,7 @@ Per layer, on straight (un-premultiplied) colour:
 
 Adjustment layers apply steps 1–12 to a copy of everything drawn beneath them.
 The GLSL lives in `gl/Shaders.kt`; `color.curves` and `.cube` parsing are also
-implemented in pure Dart (`just_video_core/color`) for previews and tests.
+implemented in pure Dart (`just_video_engine`, `lib/src/core/color`) for previews and tests.
 
 ### Use of `just_*` packages
 

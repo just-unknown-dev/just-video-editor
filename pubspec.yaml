@@ -6,16 +6,11 @@ version: 0.1.0+1
 environment:
   sdk: ^3.14.0
 
-workspace:
-  - packages/just_video_core
-  - packages/just_video_engine
-
 dependencies:
   flutter:
     sdk: flutter
 
-  just_video_core:
-    path: packages/just_video_core
+  # Its own repository, cloned here; see .gitignore.
   just_video_engine:
     path: packages/just_video_engine
 

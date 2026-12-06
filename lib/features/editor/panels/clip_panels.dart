@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:just_colours/just_colours.dart';
 import 'package:just_signals/just_signals.dart';
-import 'package:just_video_core/just_video_core.dart';
+import 'package:just_video_engine/just_video_engine.dart';
 import 'package:material_ui/material_ui.dart' hide Clip;
 
 import '../../../app/theme.dart';
