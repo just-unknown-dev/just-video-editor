@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# just_video_engine lives in its own repository (published to pub.dev),
+# cloned here so the pub workspace builds against it.
+/packages/just_video_engine/
