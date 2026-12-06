@@ -219,13 +219,15 @@ class KeyframeMarksPainter extends CustomPainter {
 }
 
 /// The clip's real audio waveform (peaks per source time), with its volume
-/// curve applied so ducking and keyframes are visible.
+/// curve applied so ducking and keyframes are visible. Painted only where
+/// visible: a long clip is far wider than the screen.
 class WaveformPainter extends CustomPainter {
   WaveformPainter({
     required this.clip,
     required this.peaks,
     required this.pps,
     required this.muted,
+    required this.visibleRange,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -235,6 +237,9 @@ class WaveformPainter extends CustomPainter {
   final Uint8List? Function() peaks;
   final double pps;
   final bool muted;
+
+  /// Visible horizontal span in this clip's local pixels.
+  final (double, double) Function() visibleRange;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -246,7 +251,10 @@ class WaveformPainter extends CustomPainter {
       return;
     }
     const perSecond = 50;
-    for (double x = 0; x < size.width; x += 2) {
+    final (left, right) = visibleRange();
+    final end = math.min(size.width, right + 2);
+    // Bars every 2px from the clip's start, so they do not shift as it scrolls.
+    for (var x = math.max(0.0, (left / 2).floor() * 2.0); x < end; x += 2) {
       final localUs = (x / pps * usPerSecond).round();
       final sourceUs = clip.sourceTimeAt(clip.startUs + localUs);
       final i = (sourceUs * perSecond / usPerSecond).floor().clamp(0, data.length - 1);

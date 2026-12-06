@@ -79,7 +79,7 @@ class _KeyframeGraphPanelState extends State<KeyframeGraphPanel> {
   @override
   Widget build(BuildContext context) {
     return SignalConsumer(
-      signals: [c.project, c.selection, c.playheadUs],
+      signals: [c.project, c.selection, c.panelTimeUs],
       builder: (context, _) {
         final clip = c.selectedClip;
         if (clip == null) return const SizedBox.shrink();

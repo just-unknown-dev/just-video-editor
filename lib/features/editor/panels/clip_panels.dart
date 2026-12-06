@@ -10,7 +10,9 @@ import '../../library/library_page.dart' show AspectTile;
 import '../editor_controller.dart';
 import 'edit_panels.dart';
 
-/// Rebuilds [builder] with the selected clip whenever it or the playhead change.
+/// Rebuilds [builder] with the selected clip whenever it or the playhead
+/// change (during playback only a few times a second; see
+/// [EditorController.panelTimeUs]).
 class SelectedClipBuilder extends StatelessWidget {
   const SelectedClipBuilder({super.key, required this.controller, required this.builder, this.empty});
 
@@ -21,7 +23,7 @@ class SelectedClipBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SignalConsumer(
-      signals: [controller.project, controller.selection, controller.playheadUs],
+      signals: [controller.project, controller.selection, controller.panelTimeUs],
       builder: (context, _) {
         final clip = controller.selectedClip;
         if (clip == null) {

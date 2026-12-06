@@ -58,6 +58,14 @@ class EditorController {
   final Signal<int> playheadUs = Signal(0);
   final Signal<bool> playing = Signal(false);
 
+  /// The playhead as the side panels follow it (the inspector, the keyframe
+  /// graph). While the timeline plays or is scrubbed it moves a few times a
+  /// second instead of every frame: those panels are too big to rebuild for
+  /// every frame without starving input. Otherwise it follows at once.
+  final Signal<int> panelTimeUs = Signal(0);
+  Timer? _panelTimer;
+  static const _panelInterval = Duration(milliseconds: 200);
+
   /// While the mask tool is open, canvas gestures edit the mask.
   final Signal<bool> maskEditing = Signal(false);
   final Signal<double> pixelsPerSecond = Signal(60);
@@ -110,13 +118,31 @@ class EditorController {
     proxies.ready.addListener(_onProxiesChanged);
     playing.addListener(_onPlayingChanged);
     source.playing.addListener(_onPlayingChanged);
+    playheadUs.addListener(_onPlayheadMoved);
     _requestProxies();
     await _sendPlan();
   }
 
   /// Thumbnails wait while either monitor plays, so they do not compete
   /// with it for decoding.
-  void _onPlayingChanged() => thumbnails.paused = playing.value || source.playing.value;
+  void _onPlayingChanged() {
+    thumbnails.paused = playing.value || source.playing.value;
+    if (!playing.value) _syncPanelTime();
+  }
+
+  void _onPlayheadMoved() {
+    if (playing.value || _scrubbing) {
+      _panelTimer ??= Timer(_panelInterval, _syncPanelTime);
+    } else {
+      _syncPanelTime();
+    }
+  }
+
+  void _syncPanelTime() {
+    _panelTimer?.cancel();
+    _panelTimer = null;
+    panelTimeUs.value = playheadUs.value;
+  }
 
   /// Proxies came or went (or were switched): the preview reloads its media.
   void _onProxiesChanged() {
@@ -303,6 +329,7 @@ class EditorController {
 
   void endScrub() {
     _scrubbing = false;
+    _syncPanelTime();
     unawaited(preview.value?.setScrubbing(false));
   }
 
@@ -844,6 +871,8 @@ class EditorController {
     await save();
     _disposed = true;
     _planTimer?.cancel();
+    _panelTimer?.cancel();
+    playheadUs.removeListener(_onPlayheadMoved);
     _ticker.dispose();
     proxies.enabled.removeListener(_onProxiesChanged);
     proxies.ready.removeListener(_onProxiesChanged);

@@ -452,7 +452,12 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
     final project = g?.preview ?? c.current;
     final rows = _rows(project);
     _rowsCache = rows;
-    final scroll = Listenable.merge([c.playheadUs, _scrollX, _scrollY]);
+    // What moves the content. With a fixed playhead the view follows it; on
+    // desktop the playhead moves over still content, so during playback only
+    // the overlay repaints, not every clip.
+    final scroll = fixed
+        ? Listenable.merge([c.playheadUs, _scrollX, _scrollY])
+        : Listenable.merge([_scrollX, _scrollY]);
     final contentWidth = contentX(project.durationUs) + areaW + 200;
     final contentHeight = _contentHeight(rows);
 
@@ -544,7 +549,7 @@ class _TimelineViewState extends State<TimelineView> with SingleTickerProviderSt
                 bottom: 0,
                 child: IgnorePointer(
                   child: AnimatedBuilder(
-                    animation: scroll,
+                    animation: Listenable.merge([c.playheadUs, scroll]),
                     builder: (context, _) => CustomPaint(
                       painter: _OverlayPainter(
                         playheadX: viewX(c.playheadUs.value),
@@ -1084,7 +1089,8 @@ class _ClipBody extends StatelessWidget {
                     peaks: () => controller.waveforms.peek(asset),
                     pps: pps,
                     muted: clip.muted,
-                    repaint: controller.waveforms.loaded,
+                    visibleRange: visibleRange,
+                    repaint: Listenable.merge([controller.waveforms.loaded, scroll]),
                   ),
                 ),
               if (clip.kind == ClipKind.text)
