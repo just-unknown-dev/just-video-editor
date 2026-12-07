@@ -46,7 +46,7 @@ class _WideEditorState extends State<WideEditor> {
     );
     PanelTab sounds() => PanelTab('Sounds', (_) => _scroll(SoundLibraryPanel(controller: c)));
     PanelTab stickers() => PanelTab('Stickers', (_) => _scroll(StickerPanel(controller: c)));
-    PanelTab aiVideo() => PanelTab('AI video', (_) => _scroll(GenerateVideoPanel(controller: c)));
+    PanelTab aiVideo() => PanelTab('AI video', (_) => _scroll(GenerateVideoPanel(controller: c)), beta: true);
     final tabs = switch (w) {
       Workspace.edit => [project(), sounds(), stickers(), aiVideo()],
       Workspace.colour => [project()],

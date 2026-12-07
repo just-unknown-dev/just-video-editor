@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
+import 'beta_tag.dart';
 
 /// One tab of an [EditorPanel].
 class PanelTab {
-  const PanelTab(this.title, this.builder, {this.actions});
+  const PanelTab(this.title, this.builder, {this.actions, this.beta = false});
 
   final String title;
   final WidgetBuilder builder;
 
   /// Small buttons at the right of the header while this tab shows.
   final List<Widget> Function(BuildContext context)? actions;
+
+  /// Marks a tab whose feature is still new with a [BetaTag].
+  final bool beta;
 }
 
 /// A workspace panel: a header of tabs (the active one underlined in
@@ -93,6 +97,7 @@ class _EditorPanelState extends State<EditorPanel> {
                         for (var i = 0; i < tabs.length; i++)
                           _TabLabel(
                             title: tabs[i].title,
+                            beta: tabs[i].beta,
                             selected: i == _index,
                             style: text.labelMedium!,
                             onTap: () => setState(() => EditorPanel._chosen[widget.id] = tabs[i].title),
@@ -120,9 +125,16 @@ class _EditorPanelState extends State<EditorPanel> {
 }
 
 class _TabLabel extends StatefulWidget {
-  const _TabLabel({required this.title, required this.selected, required this.style, required this.onTap});
+  const _TabLabel({
+    required this.title,
+    required this.beta,
+    required this.selected,
+    required this.style,
+    required this.onTap,
+  });
 
   final String title;
+  final bool beta;
   final bool selected;
   final TextStyle style;
   final VoidCallback onTap;
@@ -151,12 +163,19 @@ class _TabLabelState extends State<_TabLabel> {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: selected ? Palette.accent : Colors.transparent, width: 2)),
           ),
-          child: Text(
-            widget.title,
-            style: widget.style.copyWith(
-              color: selected || _hover ? Palette.text : Palette.textMuted,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Text(
+                widget.title,
+                style: widget.style.copyWith(
+                  color: selected || _hover ? Palette.text : Palette.textMuted,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+              if (widget.beta) const BetaTag(),
+            ],
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Clip;
 
 import '../../app/theme.dart';
 import '../../widgets/adaptive_panel.dart';
+import '../../widgets/beta_tag.dart';
 import 'color_editing.dart';
 import 'editor_controller.dart';
 import 'panels/ai_panels.dart';
@@ -16,12 +17,15 @@ import 'panels/generate_video_panel.dart';
 import 'panels/keyframe_graph.dart';
 
 class ToolItem {
-  const ToolItem(this.icon, this.label, this.onTap, {this.enabled = true});
+  const ToolItem(this.icon, this.label, this.onTap, {this.enabled = true, this.beta = false});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool enabled;
+
+  /// Marks a tool that is still new with a "Beta" badge.
+  final bool beta;
 }
 
 /// Phone bottom bar: project tools with nothing selected, clip tools otherwise.
@@ -92,6 +96,7 @@ class EditorToolbar extends StatelessWidget {
       Icons.movie_creation_outlined,
       'AI video',
       () => _sheet(context, 'AI video', GenerateVideoPanel(controller: controller)),
+      beta: true,
     ),
     ToolItem(Icons.music_note_outlined, 'Audio', () => controller.importMedia(MediaPickRequest.audioOnly)),
     ToolItem(
@@ -261,6 +266,7 @@ class _ToolButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = item.enabled ? Palette.text : Palette.textFaint;
+    final icon = Icon(item.icon, color: color, size: 22);
     return InkWell(
       onTap: item.enabled ? item.onTap : null,
       borderRadius: BorderRadius.circular(10),
@@ -269,7 +275,7 @@ class _ToolButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(item.icon, color: color, size: 22),
+            if (item.beta) BetaBadge(child: icon) else icon,
             const SizedBox(height: 4),
             Text(item.label, style: TextStyle(fontSize: 11, color: color), maxLines: 1),
           ],

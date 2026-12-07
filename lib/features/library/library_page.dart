@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../data/app_settings.dart';
 import '../../data/project_repository.dart';
 import '../../widgets/adaptive_panel.dart';
+import '../../widgets/beta_tag.dart';
 import '../../widgets/theme_mode_button.dart';
 import '../../widgets/thumbnail_image.dart';
 import '../ai/ai_models_page.dart';
@@ -170,9 +171,9 @@ class _LibraryPageState extends State<LibraryPage> {
                         icon: const Icon(Icons.file_open_outlined),
                       ),
                       IconButton(
-                        tooltip: 'AI video models',
+                        tooltip: 'AI video models (beta)',
                         onPressed: () => AiModelsPage.open(context),
-                        icon: const Icon(Icons.movie_creation_outlined),
+                        icon: const BetaBadge(child: Icon(Icons.movie_creation_outlined)),
                       ),
                       const ThemeModeButton(),
                     ],
@@ -321,7 +322,13 @@ class _Sidebar extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.movie_creation_outlined, size: 20),
-              title: const Text('AI video models'),
+              title: const Row(
+                spacing: 8,
+                children: [
+                  Flexible(child: Text('AI video models', overflow: TextOverflow.ellipsis)),
+                  BetaTag(),
+                ],
+              ),
               onTap: () => AiModelsPage.open(context),
             ),
             const Spacer(),

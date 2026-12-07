@@ -7,6 +7,7 @@ import '../../ai/model_catalog.dart';
 import '../../ai/model_store.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
+import '../../widgets/beta_tag.dart';
 
 /// Downloads open video models and the runtime that runs them, after a
 /// check of what this device can handle.
@@ -105,7 +106,16 @@ class _AiModelsPageState extends State<AiModelsPage> {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: Palette.background,
-      appBar: AppBar(title: const Text('AI video models')),
+      appBar: AppBar(
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            Flexible(child: Text('AI video models', overflow: TextOverflow.ellipsis)),
+            BetaTag(),
+          ],
+        ),
+      ),
       body: FutureBuilder<GenerationSupport>(
         future: _support,
         builder: (context, snapshot) {
