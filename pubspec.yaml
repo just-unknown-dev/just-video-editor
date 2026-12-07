@@ -21,6 +21,7 @@ dependencies:
   just_deflate: ^0.1.0
   just_inputs: ^0.1.1
   just_video_engine: ^0.2.0
+  just_downloader: ^0.1.0
   web: ^1.1.1
   material_ui: ^1.12.0
 
