@@ -908,9 +908,12 @@ class _PlaceClip extends EditCommand {
 
 /// An on-device analysis in progress.
 class AiTask {
-  const AiTask(this.label, this.progress, this.cancel);
+  const AiTask(this.label, this.progress, this.cancel, {this.detail});
 
   final String label;
   final ValueListenable<double> progress;
   final Future<void> Function() cancel;
+
+  /// What it is doing now, for long tasks (empty when nothing to add).
+  final ValueListenable<String>? detail;
 }

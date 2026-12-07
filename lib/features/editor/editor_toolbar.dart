@@ -12,6 +12,7 @@ import 'panels/clip_panels.dart';
 import 'panels/color_panels.dart';
 import 'panels/creative_panels.dart';
 import 'panels/edit_panels.dart';
+import 'panels/generate_video_panel.dart';
 import 'panels/keyframe_graph.dart';
 
 class ToolItem {
@@ -86,6 +87,11 @@ class EditorToolbar extends StatelessWidget {
       Icons.record_voice_over_outlined,
       'Speech',
       () => _sheet(context, 'Speech', SpeechPanel(controller: controller)),
+    ),
+    ToolItem(
+      Icons.movie_creation_outlined,
+      'AI video',
+      () => _sheet(context, 'AI video', GenerateVideoPanel(controller: controller)),
     ),
     ToolItem(Icons.music_note_outlined, 'Audio', () => controller.importMedia(MediaPickRequest.audioOnly)),
     ToolItem(

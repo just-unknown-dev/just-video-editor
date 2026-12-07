@@ -47,6 +47,10 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# just_video_engine lives in its own repository (published to pub.dev),
-# cloned here so the pub workspace builds against it.
+# just_video_engine comes from pub.dev. To work on it next to the app, clone
+# its repository here and point pubspec_overrides.yaml at it:
+#   dependency_overrides:
+#     just_video_engine:
+#       path: packages/just_video_engine
 /packages/just_video_engine/
+/pubspec_overrides.yaml

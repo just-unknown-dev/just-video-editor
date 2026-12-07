@@ -35,6 +35,24 @@ class AiTaskBanner extends StatelessWidget {
                   const Icon(Icons.auto_fix_high, size: 18),
                   const SizedBox(width: 8),
                   Text('${task.label}… ${(progress * 100).round()}%'),
+                  if (task.detail case final detail?)
+                    Flexible(
+                      flex: 2,
+                      child: ValueListenableBuilder<String>(
+                        valueListenable: detail,
+                        builder: (context, text, _) => text.isEmpty
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Text(
+                                  text,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 12, color: Palette.textMuted),
+                                ),
+                              ),
+                      ),
+                    ),
                   const SizedBox(width: 12),
                   Expanded(child: LinearProgressIndicator(value: progress > 0 ? progress : null)),
                   TextButton(onPressed: task.cancel, child: const Text('Cancel')),

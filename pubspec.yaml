@@ -10,10 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Its own repository, cloned here; see .gitignore.
-  just_video_engine:
-    path: packages/just_video_engine
-
   crypto: ^3.0.6
   just_audio_engine: ^1.1.0
   just_colours: ^0.1.0
@@ -24,6 +20,7 @@ dependencies:
   path_provider: ^2.1.5
   just_deflate: ^0.1.0
   just_inputs: ^0.1.1
+  just_video_engine: ^0.2.0
   web: ^1.1.1
   material_ui: ^1.12.0
 

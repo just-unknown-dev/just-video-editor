@@ -5,7 +5,7 @@
 | Topic | Decision |
 |---|---|
 | Platforms | Android first, then Desktop (Windows/macOS/Linux), then Web. iOS folder kept but out of scope. |
-| Engine | Pure-Dart editing core (part of `just_video_engine`, its own repository) shared by every platform, behind a `VideoEngine` interface. Android engine on **Jetpack Media3 1.11** (`CompositionPlayer` preview, `Transformer` export, GPU `GlEffect`s, hardware codecs). Desktop on FFmpeg over FFI with a Flutter (GPU shader) compositor; Web on WebCodecs with the same compositor. |
+| Engine | Pure-Dart editing core (part of `just_video_engine`, its own repository, published on pub.dev) shared by every platform, behind a `VideoEngine` interface. Android engine on **Jetpack Media3 1.11** (`CompositionPlayer` preview, `Transformer` export, GPU `GlEffect`s, hardware codecs). Desktop on FFmpeg over FFI with a Flutter (GPU shader) compositor; Web on WebCodecs with the same compositor. |
 | UX | Adaptive: a touch layout on phones; Premiere Pro-style workspaces (Edit, Colour, Audio, Effects, Captions) with resizable panels and Source/Program monitors on tablets, desktops and the web; same project format. |
 | Look | Brand from the logo: coral `#F5746F` as the one accent on neutral greys; dark and light themes (follows the system, switchable); Inter (bundled, OFL) with tabular digits for timecodes. |
 | v1 scope | Core timeline, text/stickers/audio, color/compositing, AI tools — delivered in the phases below. |
@@ -26,7 +26,7 @@
                 │ EditorController (just_signals: project, playhead,
                 │ selection, zoom …) applies EditCommands via History
 ┌───────────────▼──────────────────────────────────────────────────┐
-│ packages/just_video_engine: lib/src/core (pure Dart, no Flutter) │
+│ just_video_engine (pub.dev): lib/src/core (pure Dart, no Flutter)│
 │  model/    Project, MediaAsset, Track, Clip, Keyframes, Effects  │
 │  edit/     EditCommand ops: insert, move, trim, split, ripple …  │
 │  history/  undo/redo with coalescing                             │
@@ -35,7 +35,7 @@
 └───────────────┬──────────────────────────────────────────────────┘
                 │ RenderPlan (JSON)
 ┌───────────────▼──────────────────────────────────────────────────┐
-│ packages/just_video_engine: backends  (Flutter plugin)           │
+│ just_video_engine (pub.dev): backends  (Flutter plugin)          │
 │  Dart: VideoEngine, PreviewSession, ExportJob, MediaProbe        │
 │  android/ Kotlin: Media3 CompositionPlayer → SurfaceProducer      │
 │           texture, Transformer export, LayerCompositorEffect     │
@@ -129,10 +129,11 @@ Text layers (fonts, stroke, shadow, background, per-character animations, templa
 Filters, LUTs (`.cube`), colour wheels / curves / HSL, chroma key, shape & feathered masks, blend modes, adjustment layers, blur/sharpen/vignette/grain, HDR (HLG/PQ) editing with tone-mapping and 10-bit export.
 
 **Phase 4 — AI (on-device)** *(done on Android)*
-No model files are bundled or downloaded by the app itself: features use what
-the platform provides on the device, and classic signal processing where that
-is enough. Each analysis runs as an engine job with progress and cancel, and
-its result becomes ordinary undoable edits.
+No model files are bundled with the app: these features use what the platform
+provides on the device, and classic signal processing where that is enough.
+The one exception is video generation (below), whose open models the user
+chooses to download. Each analysis runs as an engine job with progress and
+cancel, and its result becomes ordinary undoable edits.
 
 | Feature | How |
 |---|---|
@@ -149,6 +150,29 @@ its result becomes ordinary undoable edits.
 Captions use each platform's on-device recogniser (Android, Windows, and
 browsers that recognise speech locally); whisper.cpp and segmentation models
 would need opt-in model downloads and are left for later.
+
+**AI video generation (opt-in downloads)** *(desktop; Android shows the models and device check, generation later)*
+Video from text, from a picture, or continuing a clip, with open-weight models
+running on the device through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp).
+
+| Part | How |
+|---|---|
+| Catalog | `lib/ai/model_catalog.dart`, built into the app: Wan 2.1 T2V 1.3B, Wan 2.2 TI2V 5B (Apache 2.0) and LTX-2.3 22B with sound (LTX-2 Community License, Gemma text encoder; marked experimental). Every file is pinned to a revision with its size and SHA-256. Shared files (the UMT5 text encoder) download once. Runtime builds are pinned release archives: Vulkan (default), CUDA for NVIDIA cards (optional, ~1 GB), Linux Vulkan, macOS Metal. |
+| Downloads | `ModelStore` (`lib/ai/model_store.dart`): one download at a time, resumed with HTTP ranges from a `.part` file, checked against SHA-256 on an isolate, then renamed into `ai_models/files/<file id>/`. A free-space check comes first. Runtime archives are stream-inflated (entries larger than memory) into `ai_models/runtimes/<id>/` and deleted. The user accepts each model's licenses before its first download. An optional Hugging Face token (encrypted with just_storage) goes to huggingface.co only, never to the CDNs it redirects to. |
+| Device check | `VideoEngine.generationSupport` reports memory, free disk and, once a runtime is installed, the ggml devices with their memory (`sd_list_devices`, `sd_device_memory`). `checkModel` turns that into "runs well / slow here / won't run here" per model from its memory needs ("not checked yet" until a runtime lists the graphics). Sizes are nominal: 90% of a threshold meets it, since a 32 GB computer reports about 31.7 GB and an 8 GB card about 7.8 GB. |
+| Runtime loading | `SdRuntime` (engine, desktop): ggml and stable-diffusion.cpp are loaded by full path; the runtime folder goes on `PATH` (CUDA's own DLLs) and `ggml_backend_load_all_from_path` registers the backends once per process. One runtime folder per process: switching needs a restart. The first load (GPU backends initialise) happens on a helper isolate. |
+| Generation | `DesktopGenerationJob`: one isolate per job, one job at a time. Options are set by name (`sd_opt_set_*`), the start picture is cover-cropped to the model's size (`init_image`), progress comes through an isolate-local callback (the runtime reports on the calling thread) and is mapped to loading / prompt / steps / decoding / saving. Cancel sets a native flag the callback reads, then asks the runtime to stop on its own thread. Frames (and LTX sound, resampled to 48 kHz stereo) are written to an MP4 with `MediaWriter` in `jve_media/`. The tiny Wan decoders (TAEHV) decode by default: the full decoder is slow on Vulkan, so it is offered with CUDA only. |
+| Editor | "AI video" panel (Edit workspace tab, toolbar tool): mode, prompt, model, shape, quality, length. The result is added at the playhead, or right after the clip it continues, with one undoable `AddMedia`. The progress banner shows the step and the time left. |
+
+Measured on an RTX 4060 laptop GPU (8 GB): Wan 2.1 1.3B, 832×480, 2 s: about
+3 minutes; Wan 2.2 5B, 1280×704, 2 s: about 6 minutes with the tiny decoder
+(the weights stay in system memory and stream to the card). In the app on
+the same laptop, at the Draft size: Wan 2.1 1.3B, 640×368, 2 s from text in
+about 2 min 20 s; Wan 2.2 continuing that clip, 832×480, 2 s in about
+2 min 30 s; the new clip's first frame matches the last one. On a Pixel 8
+(Mali, Vulkan) Wan 1.3B ran at about 45 s per step at 320×192, so phones need
+the smallest settings; Google Play does not allow downloading native code, so
+the Android runtime will ship inside the app.
 
 **Phase 5 — Pro & polish** *(done on Android)*
 

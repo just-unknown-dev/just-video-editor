@@ -10,6 +10,7 @@ import '../panels/ai_panels.dart';
 import '../panels/clip_panels.dart';
 import '../panels/creative_panels.dart';
 import '../panels/edit_panels.dart';
+import '../panels/generate_video_panel.dart';
 import '../panels/media_bin.dart';
 import 'editor_chrome.dart';
 import 'inspector.dart';
@@ -45,8 +46,9 @@ class _WideEditorState extends State<WideEditor> {
     );
     PanelTab sounds() => PanelTab('Sounds', (_) => _scroll(SoundLibraryPanel(controller: c)));
     PanelTab stickers() => PanelTab('Stickers', (_) => _scroll(StickerPanel(controller: c)));
+    PanelTab aiVideo() => PanelTab('AI video', (_) => _scroll(GenerateVideoPanel(controller: c)));
     final tabs = switch (w) {
-      Workspace.edit => [project(), sounds(), stickers()],
+      Workspace.edit => [project(), sounds(), stickers(), aiVideo()],
       Workspace.colour => [project()],
       Workspace.audio => [sounds(), PanelTab('Voice-over', (_) => _scroll(VoiceOverPanel(controller: c))), project()],
       Workspace.effects => [project(), stickers()],

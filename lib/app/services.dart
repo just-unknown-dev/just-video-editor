@@ -1,6 +1,7 @@
 import 'package:just_di/just_di.dart';
 import 'package:just_video_engine/just_video_engine.dart';
 
+import '../ai/model_store.dart';
 import '../data/app_settings.dart';
 import '../data/project_bundles.dart';
 import '../data/project_repository.dart';
@@ -29,6 +30,7 @@ Future<void> registerServices() async {
   JustDi.registerSingleton<LookLibrary>(LookLibrary(engine, settings));
   JustDi.registerSingleton<ProxyLibrary>(await ProxyLibrary.open(engine));
   JustDi.registerSingleton<EditorInput>(await EditorInput.open());
+  JustDi.registerSingleton<ModelStore>(await ModelStore.open(engine));
 }
 
 T service<T extends Object>() => JustDi.get<T>();

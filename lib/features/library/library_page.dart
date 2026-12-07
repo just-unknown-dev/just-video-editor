@@ -8,6 +8,7 @@ import '../../data/project_repository.dart';
 import '../../widgets/adaptive_panel.dart';
 import '../../widgets/theme_mode_button.dart';
 import '../../widgets/thumbnail_image.dart';
+import '../ai/ai_models_page.dart';
 import '../editor/editor_page.dart';
 import '../editor/workspace/editor_chrome.dart' show BrandMark;
 import 'library_actions.dart';
@@ -168,6 +169,11 @@ class _LibraryPageState extends State<LibraryPage> {
                         onPressed: _import,
                         icon: const Icon(Icons.file_open_outlined),
                       ),
+                      IconButton(
+                        tooltip: 'AI video models',
+                        onPressed: () => AiModelsPage.open(context),
+                        icon: const Icon(Icons.movie_creation_outlined),
+                      ),
                       const ThemeModeButton(),
                     ],
                   ],
@@ -312,6 +318,11 @@ class _Sidebar extends StatelessWidget {
               leading: const Icon(Icons.home_outlined, size: 20),
               title: const Text('Home'),
               onTap: () {},
+            ),
+            ListTile(
+              leading: const Icon(Icons.movie_creation_outlined, size: 20),
+              title: const Text('AI video models'),
+              onTap: () => AiModelsPage.open(context),
             ),
             const Spacer(),
             Row(
