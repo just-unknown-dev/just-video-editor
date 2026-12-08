@@ -6,6 +6,15 @@ The editing model, preview and export live in [just_video_engine](https://github
 
 ---
 
+## Download
+
+Builds for Android (APK) and Windows (zip) are on the [Releases](https://github.com/just-unknown-dev/just-video-editor/releases) page.
+
+- **Android**: download the APK and open it. Your phone may ask you to allow installs from your browser or file manager first.
+- **Windows**: unzip and run `just_video_editor.exe`. The zip includes FFmpeg (LGPL), so nothing else is needed. Windows SmartScreen may warn about an unrecognised app the first time; choose **More info**, then **Run anyway**.
+
+---
+
 ## Features
 
 - **Timeline**: multi-track editing with move, trim, split, ripple, roll, slip and slide, snapping, multi-select, copy and paste, markers, and undo and redo. Projects save as you work and come back after a crash.
@@ -68,7 +77,7 @@ To work on just_video_engine next to the app, clone it into `packages/just_video
 
 ### Windows, macOS and Linux: FFmpeg
 
-The desktop engine loads the shared libraries of FFmpeg 6, 7 or 8 at run time; the app does not include or download them. Put them next to the built executable or in an `ffmpeg/` folder beside it, or set `JVE_FFMPEG_DIR` to their folder. During development the engine also finds FFmpeg from Homebrew on macOS, from the system on Linux, and from a Blender install on Windows. Without FFmpeg the app still opens and edits, but cannot preview or export.
+The desktop engine loads the shared libraries of FFmpeg 6, 7 or 8 at run time. The Windows download on the Releases page includes them; a build from source does not. Put them next to the built executable or in an `ffmpeg/` folder beside it, or set `JVE_FFMPEG_DIR` to their folder. During development the engine also finds FFmpeg from Homebrew on macOS, from the system on Linux, and from a Blender install on Windows. Without FFmpeg the app still opens and edits, but cannot preview or export.
 
 The [engine's README](https://github.com/just-unknown-dev/just-video-engine#windows-macos-and-linux) lists the file names, the search order, and the licence you take on when you ship FFmpeg.
 
@@ -128,4 +137,5 @@ Besides the two above, the app is built on our other `just_*` packages from pub.
 ## Third-party content
 
 - The [Inter](https://rsms.me/inter/) font is bundled under the SIL Open Font License (`assets/fonts/OFL.txt`).
+- The Windows download includes the FFmpeg 8.1 libraries, an LGPL v3 build from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds), unchanged. Their licence is in `ffmpeg/LICENSE.txt` inside the zip, and the source is at [ffmpeg.org](https://ffmpeg.org/download.html).
 - The AI video models are not part of the app. Each has its own licence (Apache 2.0 for Wan; the LTX-2 Community License for LTX-2.3), shown and accepted before its first download.
